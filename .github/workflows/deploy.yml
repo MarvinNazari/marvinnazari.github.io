@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Picks up a new release of the exercise list (MarvinNazari/exercises) once a day.
+  schedule:
+    - cron: "17 4 * * *"
+
 
 permissions:
   contents: read
@@ -29,6 +33,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # /cadence/exercises.json stays for Cadence builds before 1.4, which fetch it there:
+      # the latest release of the exercise list, which lives at wavio.co/exercises/.
+      - name: Exercise list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo MarvinNazari/exercises --pattern exercises.json --dir public/cadence --clobber
 
       - name: Build
         run: npm run build

@@ -2,7 +2,7 @@
 
 Cadence keeps strength workouts in intervals.icu, with no server of its own. A planned workout is stored in the event's description, and the sets you did are stored on the activity. Both use the same JSON in two shapes, a plan and done sets, described here so other tools can read and write it.
 
-The JSON Schema is at [wavio.co/cadence/strength-v1.schema.json](/cadence/strength-v1.schema.json). It names the two shapes: `#/$defs/plan` for a planned workout and `#/$defs/done` for done sets. The schema itself accepts either. For language models and scripts, this page is also plain Markdown at [strength-format.md](/cadence/strength-format.md), and the exercises are listed one per line at [exercises.txt](/cadence/exercises.txt).
+The JSON Schema is at [wavio.co/cadence/strength-v1.schema.json](/cadence/strength-v1.schema.json). It names the two shapes: `#/$defs/plan` for a planned workout and `#/$defs/done` for done sets. The schema itself accepts either. For language models and scripts, this page is also plain Markdown at [strength-format.md](/cadence/strength-format.md), and the exercises are listed one per line at [exercises.txt](/exercises/exercises.txt).
 
 ## Planned workouts
 
@@ -90,7 +90,7 @@ Leave out a key rather than writing `null`.
 
 ## Exercises
 
-Exercises are named by their id in Cadence's exercise library, published at [wavio.co/cadence/exercises.json](/cadence/exercises.json) (CC BY-SA 4.0, built on [wger](https://wger.de)). Take `measure`, `per_side` and `implements` from the library's entry, so the plan reads the same without it. Look ids up there rather than making them from a name: they never change and are never reused, so some read differently from today's name. An id Cadence doesn't know is shown by its `name`, without a how-to or alternatives.
+Exercises are named by their id in the exercise list at [wavio.co/exercises](/exercises/) ([exercises.json](/exercises/exercises.json), CC BY-SA 4.0, built on [wger](https://wger.de)). Take `measure`, `per_side` and `implements` from the library's entry, so the plan reads the same without it. Look ids up there rather than making them from a name: they never change and are never reused, so some read differently from today's name. An id Cadence doesn't know is shown by its `name`, without a how-to or alternatives.
 
 ## Example
 
@@ -189,7 +189,7 @@ And done sets from a session logged live, counted with a bodyweight of 69.9 kg: 
 
 The steps a script or a language model follows to add a workout Cadence can show:
 
-1. Pick each exercise from [exercises.txt](/cadence/exercises.txt): its id, name and measure, and `per_side` or `implements` where the line has them. Use only ids from the list.
+1. Pick each exercise from [exercises.txt](/exercises/exercises.txt): its id, name and measure, and `per_side` or `implements` where the line has them. Use only ids from the list.
 2. Give each set the numbers its measure needs, in kilograms, seconds and metres.
 3. Write the JSON on one line and check it against the plan in the [schema](/cadence/strength-v1.schema.json), `#/$defs/plan`. Write `<` and `>` as `\u003c` and `\u003e`.
 4. Put it after the notes: `<!-- cadence-strength: {…} -->`.
