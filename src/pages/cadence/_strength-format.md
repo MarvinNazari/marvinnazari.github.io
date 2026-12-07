@@ -1,4 +1,4 @@
-*Version 1. Last updated 18 November 2026.*
+*Version 1. Last updated 7 December 2026.*
 
 Cadence keeps strength workouts in intervals.icu, with no server of its own. A planned workout is stored in the event's description, and the sets you did are stored on the activity. Both use the same JSON in two shapes, a plan and done sets, described here so other tools can read and write it.
 
@@ -90,7 +90,7 @@ Leave out a key rather than writing `null`.
 
 ## Exercises
 
-Exercises are named by their id in the exercise list at [wavio.co/exercises](/exercises/) ([exercises.json](/exercises/exercises.json), CC BY-SA 4.0, built on [wger](https://wger.de)). Take `measure`, `per_side` and `implements` from the library's entry, so the plan reads the same without it. Look ids up there rather than making them from a name: they never change and are never reused, so some read differently from today's name. An id Cadence doesn't know is shown by its `name`, without a how-to or alternatives.
+Exercises are named by their id in the exercise list at [wavio.co/exercises](/exercises/) ([exercises.json](/exercises/exercises.json), CC BY-SA 4.0, built on [wger](https://wger.de)). Take `measure`, `per_side` and `implements` from the list's entry, so the plan reads the same without it. Look ids up there rather than making them from a name: they never change and are never reused, so some read differently from today's name. An id Cadence doesn't know is shown by its `name`, without a how-to or alternatives.
 
 ## Example
 

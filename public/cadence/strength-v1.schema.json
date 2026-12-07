@@ -280,7 +280,7 @@
       "properties": {
         "exercise": {
           "type": "object",
-          "description": "Which exercise: its id in Cadence's library (https://wavio.co/cadence/exercises.json) and its name. An id Cadence doesn't know shows by its name",
+          "description": "Which exercise: its id in the exercise list (https://wavio.co/exercises/exercises.json) and its name. An id Cadence doesn't know shows by its name",
           "required": [
             "id",
             "name"
@@ -305,7 +305,7 @@
         },
         "measure": {
           "type": "string",
-          "description": "What a set records. Take it from the library's exercise",
+          "description": "What a set records. Take it from the list's exercise",
           "enum": [
             "weight_reps",
             "assisted_reps",
