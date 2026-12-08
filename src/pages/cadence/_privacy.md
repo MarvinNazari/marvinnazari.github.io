@@ -18,7 +18,7 @@ Your training data goes straight between your iPhone and intervals.icu, and to n
   - the first time on a day that you start or save a strength session, save a workout, a plan or a calendar entry, or open an activity;
   - once a day, which kinds of Cadence widgets you have placed, which cards are on your Insights board, and whether workouts go to Apple Watch.
 
-  Each event, like each error report, also carries the app version and build, the iOS version, the iPhone or iPad model and the language Cadence is shown in, and a random ID made on your iPhone. The ID lets the developer count people without knowing who they are. It is not linked to your intervals.icu account, your name or anything else about you, it is never in the diagnostics log or a feedback mail, and it is deleted when you delete the app or turn usage sharing off. Events hold no training data, names, notes or numbers from your training.
+  Each event, like each error report, also carries the app version and build, the iOS version, the iPhone or iPad model and the language Cadence is shown in, and a random ID made on your iPhone. The ID lets the developer count people without knowing who they are. It is not linked to your intervals.icu account, your name or anything else about you, it is never in the diagnostics log or a feedback mail, and it is deleted when you delete the app or turn sharing off. Events hold no training data, names, notes or numbers from your training.
 - **Both are on by default.** You can turn them off in Profile › Settings › Share usage and error reports. Turned off, nothing is sent and the ID is deleted.
 
 ## What Cadence does not do
