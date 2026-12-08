@@ -8,15 +8,12 @@ Your training data goes straight between your iPhone and intervals.icu, and to n
 
 ## What Cadence reads and writes
 
-- **Your intervals.icu data.** Cadence reads your activities, calendar, plans, workouts, wellness, gear and settings from intervals.icu. It writes back to intervals.icu only when you ask it to, for example when you add or move a calendar entry, rate how a session felt, or mark an activity as a race.
+- **Your intervals.icu data.** Cadence reads your training from intervals.icu, such as your activities, calendar, plans and workouts. It writes back to intervals.icu only when you ask it to, for example when you add or move a calendar entry, rate how a session felt, or mark an activity as a race.
 - **Your sign-in.** Your intervals.icu API key, or the token from signing in with intervals.icu, is kept in the iOS Keychain on your iPhone. It is sent only to intervals.icu, to identify you.
 - **A copy on your iPhone.** To open quickly and to feed the widgets, Cadence keeps recent data on your iPhone, inside the app and its widgets' shared storage. Signing out removes your sign-in and this copy.
 - **A diagnostics log.** Cadence keeps a diagnostics log on your device for seven days. It holds no keys, tokens, email addresses, or activity names or notes, and it leaves your device only if you share it from Support › Share diagnostics, or send it with a feedback mail. Signing out leaves it, so it can show what happened if you were signed out unexpectedly.
 - **Error reports.** When something goes wrong, Cadence sends a short report to TelemetryDeck so the developer can find and fix the bug: what failed and the app build. A report holds no training data, name, email or key. It carries the same random ID and app and iPhone details as the usage counts below.
-- **Usage counts.** So the developer knows how many people use Cadence and which features matter, it sends TelemetryDeck a few events:
-  - that the app was opened;
-  - the first time on a day that you start or save a strength session, save a workout, a plan or a calendar entry, or open an activity;
-  - once a day, which kinds of Cadence widgets you have placed, which cards are on your Insights board, and whether workouts go to Apple Watch.
+- **Usage counts.** So the developer knows how many people use Cadence and which features matter, it sends TelemetryDeck a few events: that the app was opened, which features you used that day (such as saving a workout), at most once a day each, and once a day what you have set up, such as which widgets you placed.
 
   Each event, like each error report, also carries the app version and build, the iOS version, the iPhone or iPad model and the language Cadence is shown in, and a random ID made on your iPhone. The ID lets the developer count people without knowing who they are. It is not linked to your intervals.icu account, your name or anything else about you, it is never in the diagnostics log or a feedback mail, and it is deleted when you delete the app or turn sharing off. Events hold no training data, names, notes or numbers from your training.
 - **Both are on by default.** You can turn them off in Profile › Settings › Share usage and error reports. Turned off, nothing is sent and the ID is deleted.
@@ -30,7 +27,7 @@ Your training data goes straight between your iPhone and intervals.icu, and to n
 ## Other services involved
 
 - **intervals.icu** stores your training data. Its own [privacy policy](https://www.intervals.icu/privacy-policy/) and terms apply to it. Cadence is an independent app and is not made by intervals.icu.
-- **wavio.co**, the developer's site. Cadence checks a small status file there to learn whether the app is paused or needs an update, and a list of public plans and authors removed from Cadence after a report. Those requests carry no account data. Like any website, the site's host (GitHub Pages) sees your IP address and the time of the request.
+- **wavio.co**, the developer's site. Cadence checks it for app updates and for public plans removed after a report. Those requests carry no account data. Like any website, the site's host (GitHub Pages) sees your IP address and the time of the request.
 - **TelemetryDeck** receives the error reports and usage counts described above. It is based in Germany and keeps its data in the EU. Like any web request, a report reaches its servers from your IP address. TelemetryDeck does not store IP addresses, and its own [privacy policy](https://telemetrydeck.com/privacy/) applies to it.
 - **Apple Maps** draws the maps for activities and race courses. To do that, your iPhone loads map tiles from Apple. Cadence does not send Apple your activities. If you choose Open in Maps, the place you opened, such as a race venue, is handed to Apple Maps.
 - **Apple** may share crash reports with the developer if you agreed to that in your iPhone's settings or in TestFlight. Apple handles these under its own privacy policy.
