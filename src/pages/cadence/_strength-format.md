@@ -1,8 +1,11 @@
-*Version 1. Last updated 7 December 2026.*
+*Version 1. Last updated 11 December 2026.*
 
-Cadence keeps strength workouts in intervals.icu, with no server of its own. A planned workout is stored in the event's description, and the sets you did are stored on the activity. Both use the same JSON in two shapes, a plan and done sets, described here so other tools can read and write it.
+Cadence keeps strength workouts in intervals.icu, with no server of its own. There are two places, described here so other tools can read and write them:
 
-The JSON Schema is at [wavio.co/cadence/strength-v1.schema.json](/cadence/strength-v1.schema.json). It names the two shapes: `#/$defs/plan` for a planned workout and `#/$defs/done` for done sets. The schema itself accepts either. For language models and scripts, this page is also plain Markdown at [strength-format.md](/cadence/strength-format.md), and the exercises are listed one per line at [exercises.txt](/exercises/exercises.txt).
+- A planned workout is Cadence's own JSON in the event's description.
+- The sets you did are in intervals.icu's own `strength` on the activity, from Cadence 1.3 (on TestFlight since December 2026). Before that they were in a custom field, `CadenceStrength`, which is the only place Cadence 1.2 and older look.
+
+The JSON Schema is at [wavio.co/cadence/strength-v1.schema.json](/cadence/strength-v1.schema.json). It covers Cadence's own JSON: `#/$defs/plan` for a planned workout and `#/$defs/done` for done sets in the older field. The schema itself accepts either. It doesn't cover intervals.icu's `strength`. For language models and scripts, this page is also plain Markdown at [strength-format.md](/cadence/strength-format.md), and the exercises are listed one per line at [exercises.txt](/exercises/exercises.txt).
 
 ## Planned workouts
 
@@ -22,7 +25,64 @@ To add one through the API, create the event as usual (`POST /api/v1/athlete/{id
 
 ## Done sets
 
-When a session is finished or marked done, Cadence saves the sets on the activity in a custom activity field with the code `CadenceStrength`. The field is a text field that Cadence creates the first time (it shows as Strength under Customize › Activity Fields on the website). Its value is the same JSON as a plan, with a few differences:
+Cadence saves the sets in `strength` on the activity. It belongs to intervals.icu ([API docs](https://intervals.icu/api-docs.html)), so other apps can write it too and the sets show on the website. Cadence shows sets from any app that writes it.
+
+Write it with `PUT /api/v1/activity/{id}`, or with the activity when you create it (`POST /api/v1/athlete/{id}/activities/manual`):
+
+```json
+{
+  "strength": {
+    "exercises": [
+      {
+        "id": "trap-bar-deadlift",
+        "name": "Deadlift (Trap Bar)",
+        "measure": "weight_reps",
+        "note": "Grip slipped on the last set.",
+        "sets": [
+          { "type": "warmup", "reps": 8, "kg": 40 },
+          { "reps": 5, "kg": 60, "rpe": 7 },
+          { "reps": 4, "kg": 60, "rpe": 9.5 }
+        ]
+      },
+      {
+        "id": "benchpress-dumbbells",
+        "name": "Bench Press (Dumbbell)",
+        "measure": "weight_reps",
+        "implements": 2,
+        "sets": [
+          { "reps": 10, "kg": 20 },
+          { "reps": 10, "kg": 20 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The measures, set types, `per_side`, `implements`, `superset` and `note` mean the same as in Cadence's JSON below. What differs:
+
+- There is no `cadence` or `v`, and `id` and `name` are directly on the exercise.
+- `id` is the id in the [exercise list](/exercises/). intervals.icu fills in the muscles and category from it. Leave `id` out for an exercise that isn't in the list, and send its `name`.
+- `external_id` on an exercise is its id in the app the sets came from.
+- A set can have `rpe`.
+- `start_at`, `done_at` and `rest_end_at` on a set are seconds from the activity's start.
+- There is no `bodyweight`.
+
+Good to know when writing it:
+
+- A `PUT` replaces all the sets. To add some, read the activity first and send the old ones too. A `PUT` without `strength` leaves them alone.
+- `{"strength": {}}` removes the sets. `null` does nothing.
+- A `measure` other than the eight below gets the whole request refused.
+- 100 exercises at most.
+- intervals.icu works out `kg_lifted` from the sets, so there's no need to send it. It adds up weight × reps × `implements` for `weight_reps` sets, warm-ups included.
+
+### The older field
+
+Cadence 1.2 and older save the sets in a custom text activity field with the code `CadenceStrength` (it shows as Strength under Customize › Activity Fields on the website). Cadence 1.3 still reads it: when an activity has the field and no `strength`, it shows those sets and copies them to `strength`. It keeps the field up to date for athletes who have it, but no longer creates it, so newer athletes don't have one.
+
+A new tool should write `strength`. Use the field for athletes still on Cadence 1.2, or when your tool can only write custom fields. Write one of them, not both. When an activity has both, Cadence shows `strength`.
+
+The field's value is the same JSON as a plan, with a few differences:
 
 - It holds only the sets that were done. An exercise with no done sets is left out.
 - It has none of the plan's own keys: no `rest`, no `rep_range` and no `reps_max`. A set's `reps` is what was done.
@@ -34,9 +94,9 @@ A plan has none of these keys: no `bodyweight`, `started_at`, `done_at` or `rest
 
 intervals.icu only keeps the field when the athlete has it, so a tool writing it should check for it first. `POST …/activities/manual` drops custom fields, so set it with a `PUT` on the activity afterwards.
 
-## The JSON
+## Cadence's JSON
 
-Keys marked plan only or done only belong to that shape, and its part of the schema refuses them in the other.
+This is the JSON of a plan, and of done sets in the older field. Keys marked plan only or done only belong to that shape, and its part of the schema refuses them in the other.
 
 | Key | Type | |
 | --- | --- | --- |
@@ -147,7 +207,7 @@ A plan: a warm-up and three sets of trap bar deadlifts with a 2½ minute rest, t
 }
 ```
 
-And done sets from a session logged live, counted with a bodyweight of 69.9 kg: the deadlifts with the last set one rep short, then two sets of assisted pull-ups.
+And done sets in the older field, from a session logged live, counted with a bodyweight of 69.9 kg: the deadlifts with the last set one rep short, then two sets of assisted pull-ups.
 
 ```json
 {

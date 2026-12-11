@@ -4,10 +4,10 @@
 
 ## Cadence strength workouts
 
-Cadence keeps strength workouts in intervals.icu: a planned workout as JSON in a comment in the event's description, the done sets in the activity's CadenceStrength field.
+Cadence keeps strength workouts in intervals.icu: a planned workout as JSON in a comment in the event's description, the done sets in intervals.icu's own `strength` on the activity (from Cadence 1.3; before that in a custom field, CadenceStrength).
 
 - [Strength format](https://wavio.co/cadence/strength-format.md): where the JSON lives, every key, the measures, an example, and the steps to write a planned session
-- [JSON Schema, version 1](https://wavio.co/cadence/strength-v1.schema.json): for checking a plan, or as a tool's input schema
+- [JSON Schema, version 1](https://wavio.co/cadence/strength-v1.schema.json): for checking a planned workout, or as a tool's input schema
 - [Exercises](https://wavio.co/cadence/exercises.txt): every exercise's id, name, category and measure, one per line
 
 ## Optional
