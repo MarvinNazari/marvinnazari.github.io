@@ -11,8 +11,8 @@ export const SITE: Site = {
 };
 
 export const HOME: Metadata = {
-  TITLE: "Marvin Nazari",
-  DESCRIPTION: "Marvin Nazari, iOS developer, and Wavio Studio AB - apps, projects and work history.",
+  TITLE: "Wavio Studio - Marvin Nazari",
+  DESCRIPTION: "Wavio Studio AB is Marvin Nazari's company in Sweden: freelance iOS consulting and apps.",
 };
 
 export const BLOG: Metadata = {
