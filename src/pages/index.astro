@@ -82,11 +82,9 @@ const blog = (await getCollection("blog"))
         </div>
         <ul class="grid grid-cols-3 sm:grid-cols-5 gap-x-4 gap-y-6">
           {APPS.map(app => (
-            <li>
-              <a href={app.HREF} target="_blank" class="inline-flex flex-col items-start gap-2 text-sm hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-                <img src={app.ICON} alt="" width="64" height="64" class="size-16 rounded-[14px]" />
-                {app.NAME}
-              </a>
+            <li class="flex flex-col items-start gap-2 text-sm">
+              <img src={app.ICON} alt="" width="64" height="64" class="size-16 rounded-[14px]" />
+              {app.NAME}
             </li>
           ))}
         </ul>

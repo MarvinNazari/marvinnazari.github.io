@@ -17,27 +17,22 @@ export const APPS = [
   {
     NAME: "Hemnet",
     ICON: "/apps/hemnet.png",
-    HREF: "https://apps.apple.com/se/app/id525017304",
   },
   {
     NAME: "Systembolaget",
     ICON: "/apps/systembolaget.png",
-    HREF: "https://apps.apple.com/se/app/id486802368",
   },
   {
     NAME: "Storex",
     ICON: "/apps/storex.png",
-    HREF: "https://apps.apple.com/se/app/id6471679493",
   },
   {
     NAME: "SJ",
     ICON: "/apps/sj.png",
-    HREF: "https://apps.apple.com/se/app/id442994825",
   },
   {
     NAME: "Viaplay",
     ICON: "/apps/viaplay.png",
-    HREF: "https://apps.apple.com/se/app/id409702778",
   },
 ];
 
