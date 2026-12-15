@@ -16,23 +16,28 @@ export const HOME: Metadata = {
 export const APPS = [
   {
     NAME: "Hemnet",
-    WHAT: "The design system for iOS, and the revamped listing page.",
+    ICON: "/apps/hemnet.png",
+    HREF: "https://apps.apple.com/se/app/id525017304",
   },
   {
     NAME: "Systembolaget",
-    WHAT: "Account creation with BankID, product search with filters, and dark mode.",
+    ICON: "/apps/systembolaget.png",
+    HREF: "https://apps.apple.com/se/app/id486802368",
   },
   {
     NAME: "Storex",
-    WHAT: "The whole iOS app from the ground up, including the smart storage locks.",
+    ICON: "/apps/storex.png",
+    HREF: "https://apps.apple.com/se/app/id6471679493",
   },
   {
     NAME: "SJ",
-    WHAT: "The new booking and purchase flow, and the design system behind it.",
+    ICON: "/apps/sj.png",
+    HREF: "https://apps.apple.com/se/app/id442994825",
   },
   {
     NAME: "Viaplay",
-    WHAT: "Rentals and purchases on iOS, and a new tvOS app.",
+    ICON: "/apps/viaplay.png",
+    HREF: "https://apps.apple.com/se/app/id409702778",
   },
 ];
 
