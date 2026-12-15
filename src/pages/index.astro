@@ -44,6 +44,17 @@ const work = await Promise.all(
         </article>
       </section>
 
+      <section class="animate space-y-4">
+        <h5 class="font-semibold text-black dark:text-white">
+          {SITE.COMPANY}
+        </h5>
+        <article>
+          <p>
+            {SITE.COMPANY} is my own app studio, based in Sweden. Contact: <a href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</a>
+          </p>
+        </article>
+      </section>
+
       {blog.length > 0 && (
         <section class="animate space-y-6">
           <div class="flex flex-wrap gap-y-2 items-center justify-between">
