@@ -4,30 +4,12 @@ import Container from "@components/Container.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
-import { dateRange } from "@lib/utils";
-import { SITE, HOME, SOCIALS } from "@consts";
+import { SITE, HOME, APPS, SOCIALS } from "@consts";
 
 const blog = (await getCollection("blog"))
   .filter(post => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0,SITE.NUM_POSTS_ON_HOMEPAGE);
-
-const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0,SITE.NUM_PROJECTS_ON_HOMEPAGE);
-
-const allwork = (await getCollection("work"))
-  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
-  .slice(0,SITE.NUM_WORKS_ON_HOMEPAGE);
-
-const work = await Promise.all(
-  allwork.map(async (item) => {
-    const { Content } = await item.render();
-    return { ...item, Content };
-  })
-);
-
 ---
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
@@ -65,47 +47,48 @@ const work = await Promise.all(
       )}
 
       <section class="animate space-y-6">
-        <div class="flex flex-wrap gap-y-2 items-center justify-between">
-          <h5 class="font-semibold text-black dark:text-white">
-            Recent projects
-          </h5>
-          <Link href="/projects">
-            See all projects
-          </Link>
+        <h5 class="font-semibold text-black dark:text-white">
+          My apps
+        </h5>
+        <div class="flex gap-4">
+          <img src="/cadence/icon.png" alt="" width="64" height="64" class="size-16 shrink-0 rounded-[14px]" />
+          <div class="space-y-1">
+            <div class="font-semibold text-black dark:text-white">
+              Cadence
+            </div>
+            <p class="text-sm">
+              An iPhone app for your intervals.icu training: your week, your plan, your activities and your fitness.
+            </p>
+            <div class="flex flex-wrap gap-x-4 text-sm">
+              <Link href="/cadence/">
+                About Cadence
+              </Link>
+              <Link href="https://apps.apple.com/app/id6811872692" external>
+                App Store
+              </Link>
+            </div>
+          </div>
         </div>
-        <ul class="flex flex-col gap-4">
-          {projects.map(project => (
-            <li>
-              <ArrowCard entry={project} />
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section class="animate space-y-6">
         <div class="flex flex-wrap gap-y-2 items-center justify-between">
           <h5 class="font-semibold text-black dark:text-white">
-            Work Experience
+            Apps I've worked on
           </h5>
           <Link href="/work">
             See all work
           </Link>
         </div>
-        <ul class="flex flex-col space-y-4">
-          {work.map(entry => (
+        <ul class="flex flex-col gap-4">
+          {APPS.map(app => (
             <li>
-              <div class="text-sm opacity-75">
-                {dateRange(entry.data.dateStart, entry.data.dateEnd)}
-              </div>
               <div class="font-semibold text-black dark:text-white">
-                {entry.data.company}
+                {app.NAME}
               </div>
-              <div class="text-sm opacity-75">
-                {entry.data.role}
+              <div class="text-sm">
+                {app.WHAT}
               </div>
-              <article>
-                <entry.Content />
-              </article>
             </li>
           ))}
         </ul>

@@ -6,14 +6,35 @@ export const SITE: Site = {
   COMPANY: "Wavio Studio AB",
   STUDIO: "Wavio Studio",
   NUM_POSTS_ON_HOMEPAGE: 3,
-  NUM_WORKS_ON_HOMEPAGE: 2,
-  NUM_PROJECTS_ON_HOMEPAGE: 3,
 };
 
 export const HOME: Metadata = {
   TITLE: "Wavio Studio - Marvin Nazari",
   DESCRIPTION: "Wavio Studio AB is Marvin Nazari's company in Sweden: freelance iOS consulting and apps.",
 };
+
+export const APPS = [
+  {
+    NAME: "Hemnet",
+    WHAT: "The design system for iOS, and the revamped listing page.",
+  },
+  {
+    NAME: "Systembolaget",
+    WHAT: "Account creation with BankID, product search with filters, and dark mode.",
+  },
+  {
+    NAME: "Storex",
+    WHAT: "The whole iOS app from the ground up, including the smart storage locks.",
+  },
+  {
+    NAME: "SJ",
+    WHAT: "The new booking and purchase flow, and the design system behind it.",
+  },
+  {
+    NAME: "Viaplay",
+    WHAT: "Rentals and purchases on iOS, and a new tvOS app.",
+  },
+];
 
 export const BLOG: Metadata = {
   TITLE: "Blog",
