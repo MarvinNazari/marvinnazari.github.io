@@ -80,10 +80,10 @@ const blog = (await getCollection("blog"))
             See all work
           </Link>
         </div>
-        <ul class="grid grid-cols-3 sm:grid-cols-5 gap-x-4 gap-y-6">
+        <ul class="grid grid-cols-2 gap-4 sm:flex sm:justify-between">
           {APPS.map(app => (
-            <li class="flex flex-col items-start gap-2 text-sm">
-              <img src={app.ICON} alt="" width="64" height="64" class="size-16 rounded-[14px]" />
+            <li class="flex items-center gap-2 text-sm">
+              <img src={app.ICON} alt="" width="32" height="32" class="size-8 shrink-0 rounded-[7px]" />
               {app.NAME}
             </li>
           ))}
@@ -92,14 +92,8 @@ const blog = (await getCollection("blog"))
 
       <section class="animate space-y-4">
         <h5 class="font-semibold text-black dark:text-white">
-          Let's Connect
+          Contact
         </h5>
-        <article>
-          <p>
-            If you want to get in touch with me about something or just to say hi,
-            reach out on social media or send me an email.
-          </p>
-        </article>
         <ul class="flex flex-wrap gap-2">
           {SOCIALS.map(SOCIAL => (
             <li class="flex gap-x-2 text-nowrap">

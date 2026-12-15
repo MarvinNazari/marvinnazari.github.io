@@ -9,7 +9,7 @@ export const SITE: Site = {
 };
 
 export const HOME: Metadata = {
-  TITLE: "Wavio Studio - Marvin Nazari",
+  TITLE: "Wavio Studio",
   DESCRIPTION: "Wavio Studio AB is Marvin Nazari's company in Sweden: freelance iOS consulting and apps.",
 };
 
