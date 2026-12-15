@@ -3,15 +3,38 @@ import type { Site, Metadata, Socials } from "@types";
 export const SITE: Site = {
   NAME: "Marvin Nazari",
   EMAIL: "marvin@wavio.co",
+  COMPANY: "Wavio Studio AB",
+  STUDIO: "Wavio Studio",
   NUM_POSTS_ON_HOMEPAGE: 3,
-  NUM_WORKS_ON_HOMEPAGE: 2,
-  NUM_PROJECTS_ON_HOMEPAGE: 3,
 };
 
 export const HOME: Metadata = {
-  TITLE: "Marvin Nazari",
-  DESCRIPTION: "Marvin Nazari's personal website - work history, projects, and blog.",
+  TITLE: "Wavio Studio",
+  DESCRIPTION: "Wavio Studio AB is Marvin Nazari's company in Sweden: freelance iOS consulting and apps.",
 };
+
+export const APPS = [
+  {
+    NAME: "Hemnet",
+    ICON: "/apps/hemnet.png",
+  },
+  {
+    NAME: "Systembolaget",
+    ICON: "/apps/systembolaget.png",
+  },
+  {
+    NAME: "Storex",
+    ICON: "/apps/storex.png",
+  },
+  {
+    NAME: "SJ",
+    ICON: "/apps/sj.png",
+  },
+  {
+    NAME: "Viaplay",
+    ICON: "/apps/viaplay.png",
+  },
+];
 
 export const BLOG: Metadata = {
   TITLE: "Blog",
