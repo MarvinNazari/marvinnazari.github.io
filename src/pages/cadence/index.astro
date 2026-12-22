@@ -15,23 +15,23 @@ import ride from "../../data/touch/ride.json";
 import widget from "../../data/touch/widget.json";
 import gear from "../../data/touch/gear.json";
 
-// Every picture on this page is the app itself, running on a sample athlete's training on intervals.icu.
+// Every picture on this page is the app itself, running on a sample athlete’s training on intervals.icu.
 const STORE = "https://apps.apple.com/app/id6811872692";
 const touch = (screens: unknown) => screens as Screens;
 
 // The two screens beside the first phone: a tap on one opens it there.
 const beside = [
-  { name: "ride", alt: "A ride's page: its route, distance and time", label: "Open the ride on the phone" },
+  { name: "ride", alt: "A ride’s page: its route, distance and time", label: "Open the ride on the phone" },
   { name: "insights", alt: "The Insights board: time by sport, run distance and eFTP", label: "Open Insights on the phone" },
 ];
 
 const lifting = [
-  { name: "session", title: "Your new bests", text: "Your heaviest set, best set and best session, each with its trophy.", alt: "A strength session's new bests, 72.5 kg for five squats among them, and its exercises with a trophy on the record sets" },
-  { name: "exercise", title: "More than 900 exercises", text: "How to do each one, the muscles it works, and similar ones to swap to.", alt: "The barbell squat's page: its muscles, how to do it, and your heaviest and best set" },
-  { name: "history", title: "Every session of one lift", text: "Your heaviest set, and your best weight at each number of reps.", alt: "The squat's history: six sessions since 28 September, 80 kg the heaviest, with its records" },
+  { name: "session", title: "Your new bests", text: "Your heaviest set, best set and best session, each with its trophy.", alt: "A strength session’s new bests, 72.5 kg for five squats among them, and its exercises with a trophy on the record sets" },
+  { name: "exercise", title: "More than 900 exercises", text: "How to do each one, the muscles it works, and similar ones to swap to.", alt: "The barbell squat’s page: its muscles, how to do it, and your heaviest and best set" },
+  { name: "history", title: "Every session of one lift", text: "Your heaviest set, and your best weight at each number of reps.", alt: "The squat’s history: six sessions since 28 September, 80 kg the heaviest, with its records" },
 ];
 
-// Widgets from the app's own gallery, each with the sentence that makes it.
+// Widgets from the app’s own gallery, each with the sentence that makes it.
 const examples: { name: string; wide?: true; text: string }[][] = [
   [
     { name: "0-04", wide: true, text: "Total time of my activities last 4 weeks, per sport" },
@@ -61,7 +61,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   title="Cadence for intervals.icu"
   description="Cadence is an iPhone and iPad app for your intervals.icu training: your day, your week, your plan and your strength."
 >
-  <noscript><style is:inline>.cadence .try, .cadence .weeks { display: none; }</style></noscript>
+  <noscript><style is:inline>.cadence .try, .cadence .weeks { display: none; } .cadence [data-open] { pointer-events: none; }</style></noscript>
   <div class="cadence">
     <section class="hero">
       <div class="hero-words">
@@ -77,7 +77,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       <div class="hero-phones">
         <figure>
           <Screen name="day" screens={touch(day)} label="Cadence, to try" first alt="Today in Cadence: fitness 77, form −10, fatigue 87, a swim done, a run planned, and a race in 17 days" />
-          <figcaption class="try">Tap around. These are the app's own screens.</figcaption>
+          <figcaption class="try">Tap around. These are the app’s own screens.</figcaption>
         </figure>
         {beside.map((screen) => (
           <button type="button" class="phone" data-open={screen.name} aria-label={screen.label}>
@@ -89,8 +89,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
 
     <section class="two">
       <div class="words">
-        <h2>What's left this&nbsp;week</h2>
-        <p>Today starts with your form and the day's sessions. Further down is the week: what you did, what is planned, and how much is left in each sport.</p>
+        <h2>What’s left this&nbsp;week</h2>
+        <p>Today starts with your form and the day’s sessions. Further down is the week: what you did, what is planned, and how much is left in each sport.</p>
         <p>Set a weekly target in hours, distance or load. A week with training in it keeps your streak.</p>
         <p class="try">Tap <b>Run</b> or the flame.</p>
       </div>
@@ -102,8 +102,10 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <h2>Move your week</h2>
         <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
         <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
+        <p class="try">Hold <b>Easy + 6 strides</b> and drag it to tomorrow.</p>
         <div class="weeks" role="group" aria-label="Show on the phone">
-          <button type="button" data-show="lift" aria-pressed="false">Move the run</button>
+          <button type="button" data-show="before" aria-pressed="true">Planned</button>
+          <button type="button" data-show="lift" aria-pressed="false">Moved</button>
           <button type="button" data-show="sick" aria-pressed="false">Sick</button>
           <button type="button" data-show="holiday" aria-pressed="false">Holiday</button>
         </div>
@@ -114,17 +116,18 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     <section class="three">
       <div class="words">
         <h2>Plan to race&nbsp;day</h2>
-        <p>What each week asked for, what you did, and how far it is to the race. Drag across the weeks to read them.</p>
+        <p>What each week asked for, what you did, and how far it is to the race.</p>
         <p>No plan yet? Pick your race, your sports and how much you train in a week. Cadence lays out the phases and weekly targets and puts them on your intervals.icu calendar. It sets how much to train each week, not which workouts.</p>
+        <p class="try">Drag across the weeks, or tap through a new plan.</p>
       </div>
       <div class="pair">
         <figure>
-          <Screen name="plan" screens={touch(plan)} label="The plan you're on" alt="The plan for Costa Brava 70.3: the Build phase, 14 of 23 weeks on target, and bars for the weeks around this one" />
-          <figcaption>The plan you're on</figcaption>
+          <Screen name="plan" screens={touch(plan)} label="The plan you’re on" alt="The plan for Costa Brava 70.3: the Build phase, 14 of 23 weeks on target, and bars for the weeks around this one" />
+          <figcaption>The plan you’re on</figcaption>
         </figure>
         <figure>
           <Screen name="new" screens={touch(newPlan)} label="New Plan" alt="New Plan asks what you are training for: Costa Brava 70.3 is the target" />
-          <figcaption>A new plan, tap through it</figcaption>
+          <figcaption>A new plan</figcaption>
         </figure>
       </div>
     </section>
@@ -142,7 +145,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <figcaption>What you build</figcaption>
         </figure>
         <figure>
-          <img class="phone" src="/cadence/v14/watch.webp" width="880" height="1912" loading="lazy" alt="Apple's preview of the same workout, ready for a paired Apple Watch: warmup, work, recovery, six repeats and cooldown, each with its watts" />
+          <img class="phone" src="/cadence/v14/watch.webp" width="880" height="1912" loading="lazy" alt="Apple’s preview of the same workout, ready for a paired Apple Watch: warmup, work, recovery, six repeats and cooldown, each with its watts" />
           <figcaption>What your Apple Watch gets</figcaption>
         </figure>
       </div>
@@ -152,14 +155,14 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       <div class="two">
         <div class="words">
           <h2>Log every set</h2>
-          <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time's numbers stand beside today's, the rest timer starts by itself, and a set that beats your record gets a trophy.</p>
+          <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time’s numbers stand beside today’s, the rest timer starts by itself, and a set that beats your record gets a trophy.</p>
           <p class="try">Tick a set on the phone.</p>
-          <figure class="rest">
-            <img src="/cadence/v14/tiles/rest.webp" width="1020" height="441" loading="lazy" alt="Lock Screen: resting 1:12 before set 3 of 4, with minus 15, plus 15 and Skip" />
-            <figcaption>The next set and the timer stay on your Lock Screen.</figcaption>
-          </figure>
         </div>
-        <Screen name="log" screens={touch(log)} label="The strength logger" alt="Logging a strength workout: a warm-up set and three sets of squats to tick, each beside last time's numbers" />
+        <Screen name="log" screens={touch(log)} label="The strength logger" alt="Logging a strength workout: a warm-up set and three sets of squats to tick, each beside last time’s numbers" />
+        <figure class="rest">
+          <img src="/cadence/v14/tiles/rest.webp" width="1020" height="441" loading="lazy" alt="Lock Screen: resting 1:12 before set 3 of 4, with minus 15, plus 15 and Skip" />
+          <figcaption>The next set and the timer stay on your Lock Screen.</figcaption>
+        </figure>
       </div>
       <div class="lifting">
         {lifting.map((screen) => (
@@ -175,19 +178,20 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       <div class="two">
         <div class="words">
           <h2>Every ride, run and&nbsp;swim</h2>
-          <p>Drag along the ride and see where you were, how hard it was and what your heart did.</p>
+          <p>See where you were, how hard it was and what your heart did, anywhere along the way.</p>
           <p>Power, pace and heart rate have pages of their own, with your zones, your bests and the curve against your last 42 days and all time.</p>
+          <p class="try">Drag along the ride.</p>
         </div>
         <Screen name="ride" screens={touch(ride)} label="A ride on the map" tour alt="The ride on a full screen map, with its power under it" />
       </div>
       <div class="closer">
         <figure>
-          <img src="/cadence/v14/breakdown.webp" width="1240" height="1060" loading="lazy" alt="The ride's intervals in a table: time, speed, distance, heart rate and average watts, coloured by zone" />
+          <img src="/cadence/v14/breakdown.webp" width="1240" height="1060" loading="lazy" alt="The ride’s eight work intervals in a table: time, speed, distance, heart rate and average watts, coloured by zone" />
           <figcaption>Interval by interval, in the columns you choose</figcaption>
         </figure>
         <figure>
           <img src="/cadence/v14/power.webp" width="1240" height="1060" loading="lazy" alt="The Power page: 228 watts normalized, 190 average, and the whole trace" />
-          <figcaption>The whole trace, and the map behind it</figcaption>
+          <figcaption>Power for the whole ride</figcaption>
         </figure>
       </div>
     </section>
@@ -195,10 +199,10 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     <section class="two flip">
       <div class="words">
         <h2>Your form</h2>
-        <p>Fitness, Fatigue and Form in intervals.icu's own zones, from six weeks to a year. Add its projection and you see up to four weeks ahead.</p>
+        <p>Fitness and Fatigue from six weeks to a year, and Form in intervals.icu’s own zones. Add its projection and you see up to four weeks ahead.</p>
         <p class="try">Drag across the chart to read a day.</p>
       </div>
-      <Screen name="form" screens={touch(form)} label="Form" tour alt="The Form page: six weeks of form through intervals.icu's zones, −10 and Optimal on 5 November" />
+      <Screen name="form" screens={touch(form)} label="Form" tour alt="The Form page: six weeks of form through intervals.icu’s zones, −10 and Optimal on 5 November" />
     </section>
 
     <section class="widgets" id="widgets">
@@ -231,8 +235,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     <section class="three flip">
       <div class="words">
         <h2>And on your Home&nbsp;Screen</h2>
-        <p>Nine widgets, from today's session to the muscles you trained. One of them, Insights, shows a widget you made or a ready-made one. Five of the nine fit the Lock Screen too.</p>
-        <p>They fetch their own numbers from intervals.icu, so you don't have to open the app.</p>
+        <p>Nine widgets, from today’s session to the muscles you trained. One of them, Insights, shows a widget you made or a ready-made one. Five of the nine fit the Lock Screen too.</p>
+        <p>They fetch their own numbers from intervals.icu, so you don’t have to open the app.</p>
       </div>
       <div class="pair">
         <img class="phone" src="/cadence/v14/home/1.webp" width="880" height="1912" loading="lazy" alt="A Home Screen with This week, Today, Next race and Plan" />
@@ -259,6 +263,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           </details>
         ))}
       </div>
+      <script is:inline>
+        if (matchMedia("(max-width: 760px)").matches) document.querySelectorAll(".all details").forEach((group) => group.removeAttribute("open"));
+      </script>
     </section>
 
     <section class="stays">
@@ -275,7 +282,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <h2>Cadence for intervals.icu</h2>
       </div>
       <div>
-        <p>For iPhone, iPhone Duo and iPad, with iOS&nbsp;26 or iPadOS&nbsp;26, or later.</p>
+        <p>Free, for iPhone, iPhone Duo and iPad, with iOS&nbsp;26 or iPadOS&nbsp;26, or later.</p>
         <a class="store" href={STORE}>Download on the App Store</a>
       </div>
     </section>
@@ -283,7 +290,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     <section class="end">
       <div>
         <h3>Support</h3>
-        <p>Found a bug or have an idea? Email <a href="mailto:cadence@wavio.co?subject=Cadence%20feedback">cadence@wavio.co</a>, or use Send feedback in the app's Profile tab. It fills in your app and iOS version and attaches the week's log, which you can remove before sending.</p>
+        <p>Found a bug or have an idea? Email <a href="mailto:cadence@wavio.co?subject=Cadence%20feedback">cadence@wavio.co</a>, or use Send feedback in the app’s Profile tab. It fills in your app and iOS version and attaches the week’s log, which you can remove before sending.</p>
       </div>
       <div>
         <h3>Privacy</h3>
@@ -340,8 +347,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   h2 {
     font-size: var(--large);
   }
-  p,
-  dd {
+  p {
     font-size: var(--body);
     line-height: 1.42;
     letter-spacing: -0.012em;
@@ -501,15 +507,24 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px rgb(255 255 255 / 0.16);
   }
 
+  /* A phone beside its words stands at the page's edge, where the pairs do. */
+  .cadence .two > :global(.phone) {
+    justify-self: end;
+    margin-inline: 0;
+  }
+  .cadence .two.flip > :global(.phone) {
+    justify-self: start;
+  }
+
   .weeks {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     margin-top: 1.8em;
   }
   .weeks button {
     min-height: 44px;
-    padding: 0 1.05em;
+    padding: 0 0.95em;
     border-radius: 99px;
     background: color-mix(in srgb, var(--ink) 9%, transparent);
     font-size: 17px;
@@ -540,9 +555,18 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     padding-bottom: 0;
     background: none;
   }
+  .log > .two {
+    row-gap: clamp(32px, 3.4vw, 52px);
+  }
+  .log .words {
+    align-self: end;
+  }
+  .log .two > :global(.phone) {
+    grid-area: 1 / 2 / span 2;
+  }
   .rest {
     max-width: 400px;
-    margin-top: clamp(32px, 3.4vw, 52px);
+    align-self: start;
   }
   .rest img {
     width: 100%;
@@ -550,6 +574,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     border-radius: 7.4% / 17%;
   }
   .rest figcaption {
+    text-wrap: balance;
     margin-top: 0.9em;
     font-size: 17px;
     letter-spacing: -0.012em;
@@ -642,7 +667,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     border-radius: 16%;
   }
   .examples .wide img {
-    border-radius: 7.8% / 16%;
+    aspect-ratio: 2.1;
+    object-fit: cover;
+    border-radius: 7.6% / 16%;
   }
   :global(html.dark) .examples img {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.11);
@@ -814,8 +841,20 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .hero-phones button {
       margin-top: 0;
     }
+    .weeks button {
+      padding: 0 0.85em;
+      font-size: 16px;
+    }
     .cadence :global(.phone) {
       width: min(88%, 350px);
+    }
+    .cadence .two > :global(.phone),
+    .cadence .two.flip > :global(.phone) {
+      grid-area: auto;
+      justify-self: center;
+    }
+    .log > .two {
+      row-gap: 44px;
     }
     .cadence .hero-phones :global(.phone) {
       width: 100%;
@@ -869,7 +908,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       scroll-snap-align: start;
     }
     .examples figure.wide {
-      flex-basis: 322px;
+      flex-basis: 328px;
     }
     /* Side by side on a phone too: swiped, one and a bit at a time. */
     .lifting {
@@ -959,8 +998,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-show]")];
     buttons.forEach((button) => button.addEventListener("click", () => phone.dispatchEvent(new CustomEvent("go", { detail: button.dataset.show }))));
     phone.addEventListener("shown", (event) => {
-      const id = (event as CustomEvent<string>).detail.replace("after", "lift");
-      buttons.forEach((button) => button.setAttribute("aria-pressed", `${button.dataset.show === id}`));
+      const id = (event as CustomEvent<string>).detail.split(".").pop()!;
+      const week = { after: "lift", later: "sick", later2: "sick" }[id] ?? id;
+      buttons.forEach((button) => button.setAttribute("aria-pressed", `${button.dataset.show === week}`));
     });
   }
 
@@ -987,6 +1027,11 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     narrow.addEventListener("change", fold);
     document.addEventListener("astro:before-swap", () => narrow.removeEventListener("change", fold), { once: true });
   }
+
+  /** Coming back to the page on a phone, the list is folded before the browser looks for where the reader was. */
+  document.addEventListener("astro:before-swap", (event) => {
+    if (matchMedia("(max-width: 760px)").matches) event.newDocument.querySelectorAll(".all details").forEach((group) => group.removeAttribute("open"));
+  });
 
   function start() {
     const page = document.querySelector<HTMLElement>(".cadence");

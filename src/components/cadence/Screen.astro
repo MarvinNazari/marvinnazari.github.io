@@ -28,6 +28,9 @@ const DIR = "/cadence/v14/touch/";
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+  .screen img {
+    color: #fff;
+  }
   .screen img,
   .screen canvas,
   .spots {
@@ -57,6 +60,10 @@ const DIR = "/cadence/v14/touch/";
   }
   .screen:global(.waiting) {
     cursor: progress;
+  }
+  /* A tap whose screen is still on its way over the network. */
+  .screen:global(.waiting) .spots :global(.asked) {
+    background: rgb(255 255 255 / 0.16);
   }
   .screen > :global(.sr-only) {
     position: absolute;
@@ -120,10 +127,11 @@ const DIR = "/cadence/v14/touch/";
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const pictures = new Map<string, Promise<HTMLImageElement>>();
 
-  function picture(src: string) {
+  function picture(src: string, now = false) {
     let found = pictures.get(src);
     if (!found) {
       const image = new Image();
+      if (now) image.fetchPriority = "high";
       image.src = DIR + src;
       found = image.decode().then(() => image);
       found.catch(() => pictures.delete(src));
@@ -133,7 +141,7 @@ const DIR = "/cadence/v14/touch/";
   }
 
   function screen(root: HTMLElement) {
-    const { states, start, hint = [] } = JSON.parse(root.querySelector("script")!.textContent!) as Screens;
+    const { states, start, hint = [], also = [] } = JSON.parse(root.querySelector("script")!.textContent!) as Screens;
     const first = root.querySelector("img")!;
     const canvas = root.querySelector("canvas")!;
     const context = canvas.getContext("2d")!;
@@ -144,6 +152,7 @@ const DIR = "/cadence/v14/touch/";
     let shown = start;
     let turn = 0;
     let asked = 0;
+    let slow = 0;
     let touched = false;
     let near = false;
 
@@ -179,6 +188,7 @@ const DIR = "/cadence/v14/touch/";
     function ahead() {
       if (!near) return;
       const state = states[shown];
+      also.forEach((id) => picture(states[id].img).catch(() => {}));
       state.tap?.forEach(([, , , , to]) => {
         if (!states[to]) return;
         picture(states[to].img).catch(() => {});
@@ -186,14 +196,16 @@ const DIR = "/cadence/v14/touch/";
       });
       if (state.scrub) fetchAll(state.scrub.frames.map((frame) => frame.parts));
       if (state.play) fetchAll(state.play);
+      if (state.drag) fetchAll(state.drag.frames);
     }
 
     async function show(id: string, used?: string) {
       const request = ++asked;
-      const slow = setTimeout(() => root.classList.add("waiting"), 150);
-      const image = await picture(states[id].img).catch(() => null);
       clearTimeout(slow);
+      slow = window.setTimeout(() => root.classList.add("waiting"), 150);
+      const image = await picture(states[id].img, true).catch(() => null);
       if (request !== asked) return;
+      clearTimeout(slow);
       root.classList.remove("waiting");
       if (!image) return;
       const mine = ++turn;
@@ -232,9 +244,15 @@ const DIR = "/cadence/v14/touch/";
       const state = states[shown];
       if (!state.film) return;
       const { frames, every, to } = state.film;
+      const request = asked;
+      if ((await roll(frames, every, mine, 220)) && request === asked) show(to);
+    }
+
+    /** Pictures one after another. False when something else was asked for meanwhile. */
+    async function roll(frames: Part[][], every: number, mine: number, wait = 0) {
       if (!still.matches) {
         await fetchAll(frames);
-        const from = performance.now() + 220;
+        const from = performance.now() + wait;
         let last = -1;
         await new Promise<void>((done) => {
           const step = (now: number) => {
@@ -247,7 +265,62 @@ const DIR = "/cadence/v14/touch/";
           requestAnimationFrame(step);
         });
       }
-      if (mine === turn && root.isConnected) show(to);
+      return mine === turn && root.isConnected;
+    }
+
+    /** Carried by a mouse at once, by a finger after a short hold, as in the app: a quick swipe still scrolls the page. */
+    function carried(button: HTMLElement, { frames, at, to }: NonNullable<State["drag"]>) {
+      const HOLD = 220;
+      let from: number | null = null;
+      let held = false;
+      let dropped = false;
+      let frame = 0;
+      let mine = 0;
+      let hold = 0;
+      const put = (index: number) => {
+        frame = index;
+        draw(frames[index], (mine = ++turn));
+      };
+      const lift = () => {
+        held = touched = true;
+        asked++;
+        root.classList.remove("hinting");
+        put(0);
+      };
+      const drop = async () => {
+        clearTimeout(hold);
+        from = null;
+        if (!held) return;
+        held = false;
+        dropped = true;
+        const landed = frame > 0 && at[frame] > at[at.length - 1] / 2;
+        if (!(await roll(landed ? frames.slice(frame) : frames.slice(0, frame + 1).reverse(), 16, mine))) return;
+        if (landed) await show(to);
+        if (mine === turn) draw([], mine);
+      };
+      button.addEventListener("pointerdown", (event) => {
+        if (event.button) return;
+        dropped = false;
+        from = event.clientY;
+        button.setPointerCapture(event.pointerId);
+        if (event.pointerType === "touch") hold = window.setTimeout(lift, HOLD);
+      });
+      button.addEventListener("pointermove", (event) => {
+        if (from === null) return;
+        const far = ((event.clientY - from) / root.offsetHeight) * 956;
+        if (!held) {
+          if (Math.abs(far) < 8) return;
+          if (event.pointerType === "touch") return clearTimeout(hold);
+          lift();
+        }
+        const next = at.reduce((best, value, i) => (Math.abs(value - far) < Math.abs(at[best] - far) ? i : best), 0);
+        if (next !== frame) put(next);
+      });
+      button.addEventListener("touchmove", (event) => held && event.preventDefault(), { passive: false });
+      button.addEventListener("contextmenu", (event) => event.preventDefault());
+      for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(end, drop);
+      // Letting go of it is not a tap on it.
+      button.addEventListener("click", (event) => dropped && event.stopImmediatePropagation(), true);
     }
 
     function controls(used?: string) {
@@ -259,17 +332,21 @@ const DIR = "/cadence/v14/touch/";
         if (tap[6] !== undefined) button.setAttribute("aria-pressed", `${tap[6]}`);
         place(button, tap.slice(0, 4) as number[]);
         if (hint.includes(tap[5]) && shown === start) button.classList.add("hint");
+        if (state.drag?.on === tap[5]) carried(button, state.drag);
         button.addEventListener("click", (event) => {
           touched = true;
+          spots.querySelector(".asked")?.classList.remove("asked");
+          button.classList.add("asked");
           show(tap[4], event.detail === 0 ? tap[5] : undefined);
         });
         return button;
       });
       const all: HTMLElement[] = [...buttons];
       if (state.scrub) all.unshift(slider(state.scrub));
+      const inside = root.contains(document.activeElement);
       spots.replaceChildren(...all);
-      // The button that was used keeps the focus where the next screen has it too.
-      if (used) (all.find((element) => element.getAttribute("aria-label") === used) ?? all[0])?.focus({ preventScroll: true });
+      // The button that was used keeps the focus where the next screen has it too; the focus never leaves the phone.
+      if (used || inside) (all.find((element) => element.getAttribute("aria-label") === used) ?? all[0] ?? root).focus({ preventScroll: true });
     }
 
     function slider({ area, label, frames }: NonNullable<State["scrub"]>) {
@@ -298,12 +375,14 @@ const DIR = "/cadence/v14/touch/";
         const box = element.getBoundingClientRect();
         read(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))));
       };
-      // A finger that is scrolling the page past the chart doesn't read it: it has to rest, or go sideways.
+      // A finger that is scrolling the page past the chart doesn't read it: it has to rest, or go sideways first.
       let down: PointerEvent | null = null;
+      let passing = false;
       let rest = 0;
       const lifted = () => {
         clearTimeout(rest);
         down = null;
+        passing = false;
       };
       element.addEventListener("pointerdown", (event) => {
         if (event.pointerType !== "touch") return under(event);
@@ -311,17 +390,27 @@ const DIR = "/cadence/v14/touch/";
         rest = window.setTimeout(() => {
           down = null;
           under(event);
-        }, 140);
+        }, 260);
       });
       element.addEventListener("pointermove", (event) => {
+        if (passing) return;
         if (down) {
-          if (Math.abs(event.clientX - down.clientX) < 6) return;
-          lifted();
+          const across = Math.abs(event.clientX - down.clientX);
+          const along = Math.abs(event.clientY - down.clientY);
+          if (Math.max(across, along) >= 6) lifted();
+          else return;
+          passing = along >= across;
+          if (passing) return;
         }
         under(event);
       });
       for (const end of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(end, lifted);
       for (const end of ["pointerleave", "pointercancel", "blur"]) element.addEventListener(end, () => touched && read(-1));
+      element.addEventListener("focus", () => {
+        if (!element.matches(":focus-visible")) return;
+        touched = true;
+        read(-1);
+      });
       element.addEventListener("keydown", (event) => {
         const now = at < 0 ? last : at;
         const to = { ArrowRight: now + 1, ArrowUp: now + 1, ArrowLeft: now - 1, ArrowDown: now - 1, PageUp: now + 5, PageDown: now - 5, Home: 0, End: last }[event.key];
@@ -346,7 +435,15 @@ const DIR = "/cadence/v14/touch/";
       return element;
     }
 
+    root.tabIndex = -1;
     controls();
+    // The first picture gets a second chance: the phone is black without it.
+    const again = () =>
+      picture(states[start].img)
+        .then((image) => turn === 0 && paint(image))
+        .catch(() => {});
+    if (first.complete && !first.naturalWidth) again();
+    else first.addEventListener("error", again, { once: true });
     root.addEventListener("go", (event) => {
       touched = true;
       show((event as CustomEvent<string>).detail);
@@ -363,6 +460,7 @@ const DIR = "/cadence/v14/touch/";
       if (!entry.isIntersecting) return;
       observer.disconnect();
       near = true;
+      if (first.complete && !first.naturalWidth) again();
       ahead();
     }, { rootMargin: "120px" }).observe(root);
     new IntersectionObserver(([entry], observer) => {

@@ -1,5 +1,5 @@
 /**
- * Everything Cadence does, read from the app's code at 1.4. A line belongs here only if the app does it for
+ * Everything Cadence does, read from the app’s code at 1.4. A line belongs here only if the app does it for
  * anyone with a free intervals.icu account.
  */
 export const features: { name: string; items: string[] }[] = [
@@ -7,7 +7,7 @@ export const features: { name: string; items: string[] }[] = [
     name: "Today",
     items: [
       "Fitness, Fatigue and Form at the top",
-      "Every session of the day, ticked when it's done",
+      "Every session of the day, ticked when it’s done",
       "The next session with its steps",
       "Rest days, with the next session coming up",
       "Your next A, B or C race, counted down",
@@ -15,9 +15,9 @@ export const features: { name: string; items: string[] }[] = [
       "This week day by day, done and planned",
       "Time, distance and load for each sport",
       "How much is left to your weekly target",
-      "Your phase, and the week you're in",
+      "Your phase, and the week you’re in",
       "Your streak in weeks",
-      "Holidays and sick days, with the day you're back",
+      "Holidays and sick days, with the day you’re back",
     ],
   },
   {
@@ -70,14 +70,14 @@ export const features: { name: string; items: string[] }[] = [
       "Your intervals.icu library: create, edit, move and search",
       "Public plans to search and add",
       "A whole plan added to your calendar at once",
-      "Mark done when you didn't record it",
+      "Mark done when you didn’t record it",
     ],
   },
   {
     name: "On your watch",
     items: [
       "Seven days of workouts on Apple Watch",
-      "In Apple's own Workout app, with alerts",
+      "In Apple’s own Workout app, with alerts",
       "Kept up to date when you move or edit one",
       "A preview of what the watch gets",
       "Garmin, COROS, Suunto, Wahoo, Amazfit and more, through intervals.icu",
@@ -91,7 +91,7 @@ export const features: { name: string; items: string[] }[] = [
       "Warm-up, drop and failure sets",
       "Supersets",
       "One or two dumbbells, or each side",
-      "Last time's sets beside today's",
+      "Last time’s sets beside today’s",
       "A rest timer that starts when you tick a set, with a sound at the end",
       "Sets and rest on the Lock Screen and Dynamic Island",
       "A trophy the moment you beat a record",
@@ -99,7 +99,7 @@ export const features: { name: string; items: string[] }[] = [
       "Swap an exercise, with its closest alternatives first",
       "History and records for every exercise",
       "Your best weight for each number of reps",
-      "Sets saved onto your watch's own recording",
+      "Sets saved onto your watch’s own recording",
       "Change exercises mid-workout, and find it still there if the app closes",
       "Edit a saved session, and read sets other apps saved to intervals.icu",
     ],
@@ -124,7 +124,7 @@ export const features: { name: string; items: string[] }[] = [
       "Search, sport and race filters",
       "Totals and time in zones for a week, month or year, against the period before",
       "Critical power, W′ and Pmax from a ride, grade adjusted pace for a run",
-      "Each activity's intervals drawn on its row, in zone colours",
+      "Each activity’s intervals drawn on its row, in zone colours",
       "Rename, delete, or mark as a race or commute",
       "GPX to share",
     ],
@@ -133,8 +133,8 @@ export const features: { name: string; items: string[] }[] = [
     name: "Fitness",
     items: [
       "Fitness and Fatigue from 6 weeks to a year",
-      "Form in intervals.icu's five zones",
-      "intervals.icu's projection up to 28 days ahead",
+      "Form in intervals.icu’s five zones",
+      "intervals.icu’s projection up to 28 days ahead",
       "How many days you spent in each zone",
       "Average, highest and lowest",
       "Weekly targets, with amounts from your own weeks",
@@ -185,9 +185,9 @@ export const features: { name: string; items: string[] }[] = [
     items: [
       "iPhone, iPhone Duo and iPad",
       "A free intervals.icu account is enough",
-      "Signs in on intervals.icu's own page",
-      "Opens with your last numbers when you're offline",
-      "Kilometres or miles, and each sport's own pace",
+      "Signs in on intervals.icu’s own page",
+      "Opens with your last numbers when you’re offline",
+      "Kilometres or miles, and each sport’s own pace",
       "Your zones and thresholds from intervals.icu",
       "VoiceOver and Reduce Motion",
     ],
