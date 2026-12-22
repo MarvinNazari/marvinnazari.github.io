@@ -124,6 +124,8 @@ const DIR = "/cadence/v14/touch/";
   import type { Part, Screens, State } from "./screens";
 
   const DIR = "/cadence/v14/touch/";
+  /** A card that was carried is let go where it lands: a slow fade would show it in two places. */
+  const LANDING = 60;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const pictures = new Map<string, Promise<HTMLImageElement>>();
 
@@ -158,8 +160,8 @@ const DIR = "/cadence/v14/touch/";
 
     const paint = (image: HTMLImageElement) => context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-    /** The next picture over the last one, in a fifth of a second. */
-    function fade(image: HTMLImageElement, mine: number) {
+    /** The next picture over the last one. */
+    function fade(image: HTMLImageElement, mine: number, length: number) {
       if (still.matches) return paint(image);
       before.width = canvas.width;
       before.height = canvas.height;
@@ -169,7 +171,7 @@ const DIR = "/cadence/v14/touch/";
       const from = performance.now();
       const step = (now: number) => {
         if (mine !== turn) return;
-        const t = Math.min(1, (now - from) / 200);
+        const t = Math.min(1, (now - from) / length);
         context.globalAlpha = 1;
         context.drawImage(before, 0, 0);
         context.globalAlpha = 1 - (1 - t) ** 3;
@@ -199,7 +201,7 @@ const DIR = "/cadence/v14/touch/";
       if (state.drag) fetchAll(state.drag.frames);
     }
 
-    async function show(id: string, used?: string) {
+    async function show(id: string, used?: string, length = 200) {
       const request = ++asked;
       clearTimeout(slow);
       slow = window.setTimeout(() => root.classList.add("waiting"), 150);
@@ -210,7 +212,7 @@ const DIR = "/cadence/v14/touch/";
       if (!image) return;
       const mine = ++turn;
       shown = id;
-      fade(image, mine);
+      fade(image, mine, length);
       controls(used);
       said.textContent = states[id].text ?? "";
       ahead();
@@ -245,7 +247,7 @@ const DIR = "/cadence/v14/touch/";
       if (!state.film) return;
       const { frames, every, to } = state.film;
       const request = asked;
-      if ((await roll(frames, every, mine, 220)) && request === asked) show(to);
+      if ((await roll(frames, every, mine, 220)) && request === asked) show(to, undefined, LANDING);
     }
 
     /** Pictures one after another. False when something else was asked for meanwhile. */
@@ -295,7 +297,7 @@ const DIR = "/cadence/v14/touch/";
         dropped = true;
         const landed = frame > 0 && at[frame] > at[at.length - 1] / 2;
         if (!(await roll(landed ? frames.slice(frame) : frames.slice(0, frame + 1).reverse(), 16, mine))) return;
-        if (landed) await show(to);
+        if (landed) await show(to, undefined, LANDING);
         if (mine === turn) draw([], mine);
       };
       button.addEventListener("pointerdown", (event) => {

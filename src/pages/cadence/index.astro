@@ -127,7 +127,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         </figure>
         <figure>
           <Screen name="new" screens={touch(newPlan)} label="New Plan" alt="New Plan asks what you are training for: Costa Brava 70.3 is the target" />
-          <figcaption>A new plan</figcaption>
+          <figcaption data-plan>A new plan</figcaption>
         </figure>
       </div>
     </section>
@@ -782,6 +782,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .examples {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+    .examples .wide img {
+      aspect-ratio: 2.074;
+    }
   }
   @media (max-width: 760px) {
     .two,
@@ -910,6 +913,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .examples figure.wide {
       flex-basis: 328px;
     }
+    .examples .wide img {
+      aspect-ratio: 2.1;
+    }
     /* Side by side on a phone too: swiped, one and a bit at a time. */
     .lifting {
       grid-template-columns: repeat(3, 72vw);
@@ -961,6 +967,11 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       font-size: 16px;
     }
   }
+  @media (max-width: 374px) {
+    .weeks button {
+      padding: 0 0.65em;
+    }
+  }
 </style>
 
 <script>
@@ -1001,6 +1012,15 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       const id = (event as CustomEvent<string>).detail.split(".").pop()!;
       const week = { after: "lift", later: "sick", later2: "sick" }[id] ?? id;
       buttons.forEach((button) => button.setAttribute("aria-pressed", `${button.dataset.show === week}`));
+      root.querySelector<HTMLElement>(".try")!.style.visibility = id === "before" || id === "lift" ? "" : "hidden";
+    });
+  }
+
+  /** The last button of New Plan starts it over, and the line under the phone says so. */
+  function plan(page: HTMLElement) {
+    const line = page.querySelector<HTMLElement>("[data-plan]")!;
+    page.querySelector('[data-screen="new"]')!.addEventListener("shown", (event) => {
+      line.textContent = (event as CustomEvent<string>).detail === "placed" ? "That’s the plan. Tap to go again." : "A new plan";
     });
   }
 
@@ -1038,6 +1058,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     if (!page) return;
     edges(page);
     folds(page);
+    plan(page);
     beside(page.querySelector<HTMLElement>(".hero")!);
     weeks(page.querySelector<HTMLElement>(".move")!);
   }
