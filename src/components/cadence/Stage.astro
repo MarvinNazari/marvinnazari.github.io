@@ -45,6 +45,13 @@ const { clip, label, card, at, hold, eager = false } = Astro.props;
     border-radius: 11cqw;
     background: #000;
   }
+  :global(html.dark) .stage-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
   .stage-screen video {
     display: block;
     width: 100%;

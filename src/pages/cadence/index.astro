@@ -17,6 +17,15 @@ const phases = [
 
 const hardest = Math.max(...data.ride.map((step) => step.w));
 
+// The planned VO2 6×4, in minutes. A visitor can make it 1 to 10 repeats, so all ten are drawn.
+const repeats = 6;
+const most = 10;
+const onWatch = [
+  { name: "Warmup", time: "15:00", watts: "141–149 W", mark: "M1 9H5V3H11" },
+  { name: "Work", time: "2:00", watts: "244–258 W", mark: "M2 6L6 2.5L10 6M2 10L6 6.5L10 10" },
+  { name: "Recovery", time: "3:00", watts: "128–136 W", mark: "M2 2L6 5.5L10 2M2 6L6 9.5L10 6" },
+];
+
 const sets = [
   { set: "W", before: "40 kg × 8", kg: "40", reps: "8" },
   { set: "1", before: "70 kg × 5", kg: "72.5", reps: "5" },
@@ -25,8 +34,6 @@ const sets = [
 ];
 
 const also = [
-  { name: "Workout builder", text: "Steps and repeats, with targets in power, heart rate or pace." },
-  { name: "Apple Watch", text: "Planned workouts go to the Workout app by themselves, steps and targets included." },
   { name: "Gear", text: "Distance on every bike and pair of shoes, their parts, and when to replace them." },
   { name: "Best efforts", text: "Power and pace against the last six weeks and all time." },
   { name: "Library", text: "Your own workouts, and public plans from other athletes." },
@@ -127,6 +134,78 @@ const also = [
       <div class="create-panel"><video class="create-clip" src="/cadence/v14/new-plan.mp4" poster="/cadence/v14/new-plan.jpg" muted loop playsinline preload="none" data-clip aria-label="Creating a plan: the race, the start, the sport, the hours a week, then the finished plan"></video></div>
     </section>
 
+    <section class="build" data-in>
+      <div class="build-words">
+        <h2>Build a workout</h2>
+        <p>Steps and repeats, with targets in power, heart rate or pace. Add one more interval and see what it does to the session.</p>
+      </div>
+      <div class="editor">
+        <div class="editor-repeat">
+          <span>Repeat</span>
+          <output data-repeats>{repeats}×</output>
+          <div class="stepper">
+            <button type="button" data-less aria-label="One repeat fewer">−</button>
+            <button type="button" data-more aria-label="One repeat more">+</button>
+          </div>
+        </div>
+        <div class="editor-step"><i class="z5"></i><span>Ride</span><em>288–304 W</em><b>4:00</b></div>
+        <div class="editor-step"><i></i><span>Recovery</span><em>128–136 W</em><b>4:00</b></div>
+        <div class="shape" aria-hidden="true">
+          <i style="--m:15;--h:24%"></i><i class="z4" style="--m:2;--h:72%"></i><i style="--m:3;--h:24%"></i>
+          {Array.from({ length: most }, (_, i) => (
+            <Fragment>
+              <i class:list={["z5", { off: i >= repeats }]} data-rep={i} style="--m:4;--h:100%"></i>
+              <i class:list={[{ off: i >= repeats }]} data-rep={i} style="--m:4;--h:24%"></i>
+            </Fragment>
+          ))}
+          <i style="--m:10;--h:24%"></i>
+        </div>
+        <div class="axis"><span>0:00</span><span data-length>1:18:00</span></div>
+      </div>
+      <div class="wrist">
+        <div class="watch" role="img" aria-label="The workout's steps on a watch">
+          <div class="watch-case"></div>
+          <div class="watch-screen">
+            <div class="watch-list">
+              <p class="watch-sport">Outdoor Cycle</p>
+              <p class="watch-name">VO2 <span data-watch-name>{repeats}×4</span></p>
+              {onWatch.map((step) => (
+                <div class="watch-row"><p><svg viewBox="0 0 12 12"><path d={step.mark}></path></svg>{step.name}</p><p><b>{step.time}</b><span>{step.watts}</span></p></div>
+              ))}
+              <div class="watch-row">
+                <p class="watch-repeat">Repeat <b data-watch-repeats>{repeats}</b></p>
+                <p><svg viewBox="0 0 12 12"><path d={onWatch[1].mark}></path></svg>Work</p><p><b>4:00</b><span>288–304 W</span></p>
+                <p><svg viewBox="0 0 12 12"><path d={onWatch[2].mark}></path></svg>Recovery</p><p><b>4:00</b><span>128–136 W</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dl class="devices">
+        <div><dt>On your Apple Watch</dt><dd>Cadence sends the week's workouts to the Workout app, steps and targets included.</dd></div>
+        <div><dt>On Garmin, COROS, Suunto, Wahoo or Amazfit</dt><dd>Connect it in intervals.icu, and the workouts you plan in Cadence are sent from there.</dd></div>
+      </dl>
+    </section>
+
+    <section class="ride" data-in>
+      <div class="ride-words">
+        <h2>Every interval</h2>
+        <p>Each interval and kilometre broken down, how hard it was, and a page each for your power and your heart rate.</p>
+      </div>
+      <p class="ride-name"><b data-ride-name>VO2 6×4</b> <span>Drag across the bars to read each one</span></p>
+      <dl class="ride-read">
+        <div class="power"><dd><span data-ride="w">190</span><small> W</small></dd><dt>Power</dt></div>
+        <div class="heart"><dd><span data-ride="hr">142</span><small> bpm</small></dd><dt>Heart rate</dt></div>
+        <div><dd><span data-ride="time">1:25:59</span></dd><dt>Time</dt></div>
+        <div class="load"><dd><span data-ride="last">106</span></dd><dt data-ride="last-name">Load</dt></div>
+      </dl>
+      <div class="steps" data-steps role="slider" tabindex="0" aria-label="The ride's intervals" aria-valuemin="0" aria-valuemax={data.ride.length} aria-valuenow="0" aria-valuetext="The whole ride: 190 watts, 142 bpm">
+        {data.ride.map((step, i) => (
+          <div class={`step z${step.zone}`} style={`flex-grow:${step.s};height:${(step.w / hardest) * 100}%;--i:${i}`}></div>
+        ))}
+      </div>
+    </section>
+
     <section class="log" data-in>
       <h2>Log every set</h2>
       <div class="sets" aria-hidden="true">
@@ -144,21 +223,6 @@ const also = [
         <p>Plan a strength session like any other workout, then tick the sets as you do them. The rest timer starts by itself, last time's numbers stand beside today's, and the sets are saved on the activity.</p>
         <video src="/cadence/v14/log.mp4" poster="/cadence/v14/log.jpg" muted loop playsinline preload="none" data-clip aria-label="The strength logger: a set ticked and the rest timer starting"></video>
       </div>
-    </section>
-
-    <section class="ride" data-in>
-      <div class="ride-words">
-        <h2>Every interval</h2>
-        <p>Each interval and kilometre broken down, how hard it was, and a page each for your power and your heart rate.</p>
-      </div>
-      <div class="steps" role="img" aria-label="VO2 6×4: seven hard efforts between 285 and 303 watts, with recoveries around 130 watts">
-        {data.ride.map((step, i) => (
-          <div class:list={["step", { work: step.w > 240 }]} style={`flex-grow:${step.s};height:${(step.w / hardest) * 100}%;--i:${i}`}>
-            {step.w > 280 && <span>{step.w}</span>}
-          </div>
-        ))}
-      </div>
-      <p class="ride-name"><b>VO2 6×4</b> Average power of every interval, in watts</p>
     </section>
 
     <section class="widgets blue" id="widgets">
@@ -571,13 +635,284 @@ const also = [
     border-bottom: 0;
   }
 
-  /* The ride: the session's shape, edge to edge. */
+  /* The app's zone colours, as its own charts give them for seven zones. */
+  .cadence {
+    --z-rest: #8e8e93;
+    --z2: #0088ff;
+    --z4: #ffcc00;
+    --z5: #ff8d28;
+    --power: #cb30e0;
+    --heart: #ff383c;
+  }
+  :global(html.dark) .cadence,
+  .build {
+    --z2: #0091ff;
+    --z4: #ffd600;
+    --z5: #ff9230;
+    --power: #db34f2;
+    --heart: #ff4245;
+  }
+
+  /* The workout: the app's editor beside the wrist it ends up on. */
+  .build {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(44px, 5vw, 84px) clamp(32px, 6vw, 110px);
+    padding-block: clamp(80px, 9.5vw, 160px);
+    background: #000;
+    color: #fff;
+  }
+  .build p,
+  .build dd {
+    color: rgb(255 255 255 / 0.7);
+  }
+  .build-words {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.6em 4em;
+  }
+  .build-words p {
+    max-width: 24em;
+  }
+  .editor {
+    align-self: center;
+    border-radius: clamp(26px, 2.8vw, 44px);
+    padding: clamp(18px, 2.3vw, 38px);
+    background: #1c1c1e;
+    font-size: clamp(18px, 1.9vw, 30px);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .editor-repeat,
+  .editor-step {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding-block: 0.62em;
+  }
+  .editor-repeat {
+    padding-top: 0;
+    font-weight: 600;
+  }
+  .editor-repeat output {
+    margin-left: auto;
+  }
+  .editor-step {
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .editor-step i {
+    width: 0.34em;
+    height: 1.5em;
+    border-radius: 0.17em;
+    background: var(--z-rest);
+  }
+  .editor-step em {
+    padding: 0.16em 0.5em;
+    border-radius: 0.36em;
+    background: rgb(255 255 255 / 0.12);
+    color: rgb(255 255 255 / 0.8);
+    font: 500 0.68em/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+    white-space: nowrap;
+  }
+  .editor-step b {
+    margin-left: auto;
+    font-weight: 600;
+  }
+  .stepper {
+    display: flex;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .stepper button {
+    width: 2.1em;
+    min-width: 46px;
+    height: 1.6em;
+    min-height: 44px;
+    border-radius: 99px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.2s;
+  }
+  .stepper button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .stepper button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .stepper button:focus-visible,
+  .steps:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .shape {
+    display: flex;
+    align-items: end;
+    height: clamp(110px, 13vw, 210px);
+    margin-top: clamp(20px, 2.4vw, 40px);
+    margin-inline: -1.5px;
+  }
+  .shape i {
+    flex: var(--m) 0 0;
+    min-width: 0;
+    height: var(--h);
+    margin-inline: clamp(1px, 0.14vw, 2.5px);
+    border-radius: clamp(3px, 0.45vw, 8px);
+    background: var(--z-rest);
+    transform-origin: 50% 100%;
+    transition: flex-grow 0.6s var(--settle), margin 0.6s var(--settle), height 0.6s var(--settle);
+  }
+  .shape i.off {
+    flex-grow: 0;
+    height: 0;
+    margin-inline: 0;
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.7em;
+    color: rgb(255 255 255 / 0.6);
+    font: 400 clamp(12px, 1vw, 15px) / 1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .shape .z4,
+  .step.z4 {
+    background: var(--z4);
+  }
+  .shape .z5,
+  .step.z5,
+  .editor-step .z5 {
+    background: var(--z5);
+  }
+  .step.z2 {
+    background: var(--z2);
+  }
+
+  .wrist {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 360px);
+    padding-block: 14%;
+  }
+  .watch {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 200 / 244;
+    --u: 0.5cqw;
+  }
+  .watch::before,
+  .watch::after {
+    content: "";
+    position: absolute;
+    inset-inline: 16%;
+    height: 24%;
+    background: #242427;
+  }
+  .watch::before {
+    top: -18%;
+    border-radius: 18px 18px 0 0;
+  }
+  .watch::after {
+    bottom: -18%;
+    border-radius: 0 0 18px 18px;
+  }
+  .watch-case {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: calc(52 * var(--u));
+    background: #0d0d0f;
+    box-shadow: inset 0 0 0 calc(2.5 * var(--u)) #48484c;
+  }
+  .watch-screen {
+    position: absolute;
+    inset: calc(11 * var(--u));
+    z-index: 2;
+    overflow: hidden;
+    border-radius: calc(42 * var(--u));
+    background: #000;
+    font-family: ui-rounded, "SF Pro Rounded", Inter, system-ui, sans-serif;
+  }
+  .watch-list {
+    display: grid;
+    gap: calc(5 * var(--u));
+    padding: calc(24 * var(--u)) calc(9 * var(--u));
+    transform: translateY(calc(-150 * var(--u)));
+  }
+  .watch-list p {
+    display: flex;
+    align-items: center;
+    gap: calc(5 * var(--u));
+    color: #fff;
+    font-size: calc(12.5 * var(--u));
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .watch-list .watch-sport {
+    padding-inline: calc(8 * var(--u));
+    color: #30d158;
+    font-size: calc(11 * var(--u));
+    font-weight: 600;
+  }
+  .watch-list .watch-name {
+    padding: 0 calc(8 * var(--u)) calc(3 * var(--u));
+    margin-top: calc(-5 * var(--u));
+    font-size: calc(18 * var(--u));
+    font-weight: 700;
+  }
+  .watch-row {
+    display: grid;
+    gap: calc(2 * var(--u));
+    padding: calc(7 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(14 * var(--u));
+    background: #1f1f22;
+  }
+  .watch-row b {
+    font-size: calc(19 * var(--u));
+    font-weight: 600;
+  }
+  .watch-row span {
+    margin-left: auto;
+    color: #a1a1a7;
+    font-size: calc(10.5 * var(--u));
+  }
+  .watch-row svg {
+    width: calc(10 * var(--u));
+  }
+  .watch-row path {
+    fill: none;
+    stroke: #ffd60a;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .watch-row .watch-repeat {
+    justify-content: space-between;
+  }
+  .watch-repeat b {
+    color: #bf5af2;
+    font-size: calc(16 * var(--u));
+  }
+  .devices {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.8em clamp(32px, 6vw, 110px);
+  }
+  .devices dd {
+    max-width: 27em;
+    margin-top: 0.3em;
+  }
+
+  /* The ride: read it by dragging, as in the app. */
   .ride {
     padding-block: clamp(80px, 9.5vw, 160px);
-    padding-inline: 0;
   }
   .ride-words {
-    padding-inline: var(--edge);
     display: flex;
     flex-wrap: wrap;
     align-items: end;
@@ -587,37 +922,70 @@ const also = [
   .ride-words p {
     max-width: 23em;
   }
+  .ride-name {
+    margin-top: clamp(48px, 5.5vw, 92px);
+  }
+  .ride-name b {
+    margin-right: 0.5em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ride-read {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1em clamp(16px, 3vw, 56px);
+    margin-top: 1em;
+  }
+  .ride-read div {
+    display: flex;
+    flex-direction: column;
+  }
+  .ride-read dd {
+    font-size: clamp(34px, 5vw, 80px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .ride-read small {
+    font-size: 0.42em;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--quiet);
+  }
+  .ride-read dt {
+    font-weight: 400;
+    color: var(--quiet);
+  }
+  .ride-read .power dd {
+    color: var(--power);
+  }
+  .ride-read .heart dd {
+    color: var(--heart);
+  }
   .steps {
     display: flex;
     align-items: end;
-    gap: 2px;
-    height: clamp(220px, 32vw, 520px);
-    margin-top: clamp(56px, 6vw, 100px);
+    gap: clamp(2px, 0.36vw, 6px);
+    height: clamp(200px, 25vw, 420px);
+    margin-top: clamp(32px, 3.6vw, 60px);
+    border-radius: 12px;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .step {
     flex-basis: 0;
     min-width: 0;
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
+    border-radius: clamp(4px, 0.85vw, 14px);
+    background: var(--z-rest);
     transform-origin: 50% 100%;
   }
-  .step.work {
-    background: var(--blue);
-    color: #fff;
-  }
-  .step span {
-    display: block;
-    padding: 0.5em 0 0 0.55em;
-    font-size: clamp(10px, 1.7vw, 27px);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
-  .ride-name {
-    padding: 20px var(--edge) 0;
-  }
-  .ride-name b {
-    margin-right: 0.6em;
-    font-weight: 600;
-    color: var(--ink);
+  .steps[data-reading] .step:not(.read) {
+    opacity: 0.32;
   }
 
   /* Widgets: a sentence to play with. */
@@ -796,6 +1164,13 @@ const also = [
     :global(html.motion) [data-in].seen .tick {
       scale: 1 1;
     }
+    :global(html.motion) [data-in] .watch-list {
+      transform: none;
+      transition: transform 1.5s cubic-bezier(0.5, 0, 0.1, 1) 1s;
+    }
+    :global(html.motion) [data-in].seen .watch-list {
+      transform: translateY(calc(-150 * var(--u)));
+    }
     :global(html.motion) [data-in].seen .race {
       opacity: 1;
       translate: 0 0;
@@ -810,6 +1185,8 @@ const also = [
     .move,
     .create,
     .log-foot,
+    .build,
+    .devices,
     .widgets,
     .also,
     .end {
@@ -859,8 +1236,14 @@ const also = [
     .log-foot {
       row-gap: 44px;
     }
-    .step span {
-      display: none;
+    .wrist {
+      width: 62vw;
+    }
+    .ride-name b {
+      display: block;
+    }
+    .ride-read {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .phases span:last-child {
       font-size: 0;
@@ -1002,6 +1385,69 @@ const also = [
     draw();
   }
 
+  // ---- The workout ----
+
+  function workout(root: HTMLElement) {
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const less = part("less") as HTMLButtonElement;
+    const more = part("more") as HTMLButtonElement;
+    let repeats = 6;
+    const set = (count: number) => {
+      repeats = Math.min(10, Math.max(1, count));
+      const minutes = 30 + repeats * 8;
+      part("repeats").textContent = `${repeats}×`;
+      part("watch-name").textContent = `${repeats}×4`;
+      part("watch-repeats").textContent = `${repeats}`;
+      part("length").textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:00`;
+      root.querySelectorAll<HTMLElement>("[data-rep]").forEach((bar) => bar.classList.toggle("off", Number(bar.dataset.rep) >= repeats));
+      less.disabled = repeats === 1;
+      more.disabled = repeats === 10;
+    };
+    less.addEventListener("click", () => set(repeats - 1));
+    more.addEventListener("click", () => set(repeats + 1));
+  }
+
+  // ---- The ride ----
+
+  function ride(root: HTMLElement) {
+    const steps = root.querySelector<HTMLElement>("[data-steps]")!;
+    const bars = [...steps.children] as HTMLElement[];
+    const name = root.querySelector<HTMLElement>("[data-ride-name]")!;
+    const part = (key: string) => root.querySelector<HTMLElement>(`[data-ride="${key}"]`)!;
+    let at = -1;
+    const read = (index: number) => {
+      if (index === at) return;
+      at = index;
+      const step = data.ride[index];
+      bars.forEach((bar, i) => bar.classList.toggle("read", i === index));
+      steps.toggleAttribute("data-reading", !!step);
+      const nth = data.ride.slice(0, index + 1).filter((other) => other.type === "WORK").length;
+      name.textContent = !step ? "VO2 6×4" : step.type === "WORK" ? `Interval ${nth}` : index === 0 ? "Warmup" : index === bars.length - 1 ? "Cooldown" : "Recovery";
+      part("w").textContent = `${step?.w ?? 190}`;
+      part("hr").textContent = `${step?.hr ?? 142}`;
+      part("time").textContent = step ? `${Math.floor(step.s / 60)}:${String(step.s % 60).padStart(2, "0")}` : "1:25:59";
+      part("last").textContent = step ? `Z${step.zone}` : "106";
+      part("last-name").textContent = step ? "Zone" : "Load";
+      steps.setAttribute("aria-valuenow", `${index + 1}`);
+      steps.setAttribute("aria-valuetext", `${step ? name.textContent : "The whole ride"}: ${step?.w ?? 190} watts, ${step?.hr ?? 142} bpm`);
+    };
+    const under = (event: PointerEvent) => {
+      const index = bars.findIndex((bar) => event.clientX <= bar.getBoundingClientRect().right);
+      read(index < 0 ? bars.length - 1 : index);
+    };
+    steps.addEventListener("pointerdown", under);
+    steps.addEventListener("pointermove", under);
+    steps.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && read(-1));
+    document.addEventListener("pointerdown", (event) => !steps.contains(event.target as Node) && read(-1));
+    steps.addEventListener("blur", () => read(-1));
+    steps.addEventListener("keydown", (event) => {
+      const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+      if (!by) return;
+      event.preventDefault();
+      read(Math.min(bars.length - 1, Math.max(-1, at + by)));
+    });
+  }
+
   function start() {
     const page = document.querySelector<HTMLElement>(".cadence");
     if (!page) return;
@@ -1010,6 +1456,8 @@ const also = [
       page.querySelectorAll<HTMLElement>("[data-stage]").forEach((stage) => (stage.dataset.state = "waiting"));
     }
     widget(page.querySelector<HTMLElement>(".widgets")!);
+    workout(page.querySelector<HTMLElement>(".build")!);
+    ride(page.querySelector<HTMLElement>(".ride")!);
 
     const seen = new IntersectionObserver(
       (entries) => {
