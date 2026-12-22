@@ -6,9 +6,11 @@ import Footer from "@components/Footer.astro";
 type Props = {
   title: string;
   description: string;
+  /** The page lays itself out edge to edge, under a header that stands on its first section. */
+  wide?: boolean;
 };
 
-const { title, description } = Astro.props;
+const { title, description, wide = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,10 +19,10 @@ const { title, description } = Astro.props;
     <Head title={title} description={description} />
   </head>
   <body>
-    <Header />
-    <main>
+    <Header wide={wide} />
+    <main class:list={[{ "!py-0": wide }]}>
       <slot />
     </main>
-    <Footer />
+    <Footer wide={wide} />
   </body>
 </html>
