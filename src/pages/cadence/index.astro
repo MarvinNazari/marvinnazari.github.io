@@ -85,44 +85,30 @@ const lifting = [
   { name: "history", title: "Its whole history", text: "Each time you did it, the heaviest, and the best weight for reps.", alt: "The squat's history: from 70 to 80 kg, with its records" },
 ];
 
-/** The tour's chapters: a page of the app as long as it is, how far it scrolls (in the phone's points), and the cards beside it. */
-const tour = [
-  {
-    name: "Today", screen: "today", tall: 1680, scroll: 560, bar: true,
-    title: "", text: "",
-    alt: "Today in Cadence: form, the day's sessions, the next race, the week, the training plan and each sport's targets",
-    cards: [
-      { name: "phase", w: 400, h: 115, place: "left:84%;top:27%;width:62%" },
-      { name: "week", w: 400, h: 280, place: "left:66%;top:49%;width:80%" },
-    ],
-  },
-  {
-    name: "Fitness", screen: "fitness", tall: 867, scroll: 0, bar: false,
-    title: "Know your form", text: "Fitness, Fatigue and Form in intervals.icu's own zones, for six weeks or for years. Touch the chart to read a day.",
-    alt: "The Fitness page: fitness 77 and fatigue 87, with six weeks of both as lines",
-    cards: [{ name: "form", w: 440, h: 222, place: "left:58%;top:61%;width:88%" }],
-  },
-  {
-    name: "Sessions", screen: "ride", tall: 2110, scroll: 1080, bar: true,
-    title: "Open any session", text: "The route, your zones, every interval, intensity, load and energy, on one page.",
-    alt: "A ride's page: its route, distance, time, power and heart rate, zones, breakdown and intensity",
-    cards: [
-      { name: "zones", w: 420, h: 242, place: "left:60%;top:50%;width:86%" },
-      { name: "intensity", w: 195, h: 178, place: "left:-33%;top:15%;width:45%" },
-      { name: "variability", w: 195, h: 178, place: "left:88%;top:19%;width:45%" },
-    ],
-  },
-  {
-    name: "Insights", screen: "insights", tall: 1390, scroll: 440, bar: true,
-    title: "The bigger picture", text: "A board of widgets you put together yourself: your plan, your totals, your bests, your streak.",
-    alt: "The Insights board with the plan, muscles, eFTP, swim distance, streak and best 20 minutes",
-    cards: [
-      { name: "../tiles/long-runs", w: 408, h: 198, place: "left:62%;top:58%;width:84%" },
-      { name: "../tiles/goal", w: 198, h: 198, place: "left:-33%;top:14%;width:45%" },
-      { name: "../tiles/zones", w: 198, h: 198, place: "left:88%;top:22%;width:45%" },
-    ],
-  },
+const hero = [
+  { name: "ride", alt: "A ride's page: its route, distance, time, power, heart rate and zones" },
+  { name: "today", alt: "Today in Cadence: form, the day's sessions, the next race and the week" },
+  { name: "insights", alt: "The Insights board: time by sport, run distance, eFTP and the plan" },
 ];
+
+// Ninety days of Fitness and Fatigue, and the Form between them, in intervals.icu's zones.
+const days = data.form.map(([fitness, fatigue]) => ({ fitness, fatigue, form: fitness - fatigue }));
+const LOAD = { top: 112, bottom: 44 };
+const FORM = { top: 12, bottom: -38 };
+const lineY = (value: number) => ((LOAD.top - value) / (LOAD.top - LOAD.bottom)) * 100;
+const formY = (value: number) => ((FORM.top - value) / (FORM.top - FORM.bottom)) * 100;
+/** A smooth line through every day. */
+function curve(values: number[], y: (value: number) => number) {
+  const points = values.map((value, i) => [(i / (values.length - 1)) * 100, y(value)]);
+  return points.reduce((path, [x, at], i) => {
+    if (i === 0) return `M${x} ${at}`;
+    const [px, py] = points[i - 1];
+    const before = points[i - 2] ?? points[i - 1];
+    const after = points[i + 1] ?? points[i];
+    const round = (value: number) => value.toFixed(2);
+    return `${path}C${round(px + (x - before[0]) / 6)} ${round(py + (at - before[1]) / 6)} ${round(x - (after[0] - px) / 6)} ${round(at - (after[1] - py) / 6)} ${round(x)} ${round(at)}`;
+  }, "");
+}
 
 const more = [
   { name: "Weekly targets", image: "targets", text: "Hours, distance or load for each sport, and what's left of the week.", alt: "Running this week: 55 minutes done of 1:57, with the sessions still planned" },
@@ -138,46 +124,51 @@ const more = [
   description="Cadence is an iPhone app for your intervals.icu training: your day, your week, your plan and your strength, every number straight from intervals.icu."
 >
   <div class="cadence">
-    <section class="tour" data-tour style={`--chapters:${tour.length}`}>
-      <div class="tour-pin">
-        <div class="tour-words">
-          {tour.map((chapter, i) => (
-            <div class:list={["tour-text", { on: i === 0 }]}>
-              {i === 0 ? (
-                <>
-                  <h1>Your&nbsp;intervals.icu training, on your&nbsp;phone</h1>
-                  <p>Cadence is an iPhone app for your day, your week, your plan and your strength. Every number comes straight from intervals.icu.</p>
-                  <a class="store" href={STORE}>Download on the App Store</a>
-                </>
-              ) : (
-                <>
-                  <h2>{chapter.title}</h2>
-                  <p>{chapter.text}</p>
-                </>
-              )}
-            </div>
-          ))}
+    <section class="hero">
+      <div class="hero-words">
+        <h1>Your intervals.icu training, on your&nbsp;phone</h1>
+        <div>
+          <p>Cadence is an iPhone app for your day, your week, your plan and your strength. Every number comes straight from intervals.icu.</p>
+          <a class="store" href={STORE}>Download on the App Store</a>
         </div>
-        <div class="tour-phone">
-          <div class="tour-screen">
-            {tour.map((chapter, i) => (
-              <div class:list={["tour-page", { on: i === 0 }]} data-scroll={chapter.scroll}>
-                <img class="tour-long" src={`/cadence/v14/tour/${chapter.screen}.webp`} width="440" height={chapter.tall} alt={chapter.alt} loading={i === 0 ? "eager" : "lazy"} />
-                {chapter.name === "Fitness" && <span class="tour-cover" aria-hidden="true"></span>}
-                {chapter.bar && <img class="tour-top" src={`/cadence/v14/tour/${chapter.screen}-top.webp`} width="440" height="115" alt="" />}
-                {chapter.bar && <img class="tour-bar" src={`/cadence/v14/tour/${chapter.screen}-bar.webp`} width="440" height="124" alt="" />}
-              </div>
-            ))}
+      </div>
+      <div class="hero-phones">
+        {hero.map((screen) => <img class={`phone on-${screen.name}`} src={`/cadence/v14/hero/${screen.name}.webp`} width="880" height="1912" alt={screen.alt} />)}
+      </div>
+    </section>
+
+    <section class="fitness">
+      <div class="head">
+        <h2>Know your form</h2>
+        <p>Fitness, Fatigue and Form in intervals.icu's own zones, over weeks or years. Drag across the chart to read a day.</p>
+      </div>
+      <div class="panel form-card" data-form>
+        <dl class="form-read">
+          <div class="is-fitness"><dt>Fitness</dt><dd data-fitness>77</dd></div>
+          <div class="is-fatigue"><dt>Fatigue</dt><dd data-fatigue>87</dd></div>
+          <div class="is-form"><dt>Form</dt><dd><span data-form-value>−10</span><small data-zone> Optimal</small></dd></div>
+          <div class="form-day"><dt data-day>Thursday, 5 November</dt></div>
+        </dl>
+        <div class="form-chart" data-chart-area role="slider" tabindex="0" aria-label="Fitness, Fatigue and Form by day" aria-valuemin="1" aria-valuemax={days.length} aria-valuenow={days.length} aria-valuetext="Thursday, 5 November: fitness 77, fatigue 87, form −10, Optimal">
+          <div class="plot lines">
+            {[50, 100].map((value) => <span class="grid" style={`top:${lineY(value)}%`}><b>{value}</b></span>)}
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="fatigue-line" d={curve(days.map((day) => day.fatigue), lineY)}></path>
+              <path class="fitness-line" d={curve(days.map((day) => day.fitness), lineY)}></path>
+            </svg>
+            <i class="dot fatigue-dot" data-dot="fatigue" style={`left:100%;top:${lineY(days[days.length - 1].fatigue)}%`}></i>
+            <i class="dot fitness-dot" data-dot="fitness" style={`left:100%;top:${lineY(days[days.length - 1].fitness)}%`}></i>
           </div>
-          {tour.map((chapter) => (
-            <div class="tour-cards" aria-hidden="true">
-              {chapter.cards.map((card, k) => <img src={new URL(`/cadence/v14/tour/${card.name}.webp`, "https://x").pathname} width={card.w} height={card.h} style={`${card.place};--k:${k}`} alt="" />)}
-            </div>
-          ))}
+          <div class="plot zones">
+            <span class="optimal" style={`top:${formY(-10)}%;height:${formY(-30) - formY(-10)}%`}></span>
+            {[5, -10, -30].map((value) => <span class="grid" style={`top:${formY(value)}%`}><b>{value > 0 ? `+${value}` : `−${-value}`}</b></span>)}
+            {[["Fresh", 12], ["Grey zone", 5], ["Optimal", -10], ["High risk", -30]].map(([name, value]) => <em style={`top:${formY(Number(value))}%`}>{name}</em>)}
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="form-line" d={curve(days.map((day) => day.form), formY)}></path></svg>
+            <i class="dot form-dot" data-dot="form" style={`left:100%;top:${formY(days[days.length - 1].form)}%`}></i>
+          </div>
+          <u class="cursor" data-cursor hidden></u>
         </div>
-        <div class="tour-steps" role="group" aria-label="Parts of the app">
-          {tour.map((chapter, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{chapter.name}</button>)}
-        </div>
+        <div class="axis form-axis"><span>8 Aug</span><span>5 Nov</span></div>
       </div>
     </section>
 
@@ -479,8 +470,8 @@ const more = [
 </PageLayout>
 
 <style>
-  /* The studio's paper and ink, and the app's own colours on it. The tour is the loud part: everything
-     after it stands still, on one width, in the same few sizes. Strength is the one dark room. */
+  /* The studio's paper and ink, and the app's own colours on it. Everything stands on one width, in the
+     same few sizes, and nothing takes over the scroll. Strength is the one dark room. */
   .cadence {
     --focus: #0088ff;
     --edge: max(clamp(20px, 4.4vw, 72px), (100vw - 1240px) / 2);
@@ -554,203 +545,179 @@ const more = [
     outline: 3px solid currentColor;
     outline-offset: 3px;
   }
-  /* The tour: one phone that stays while the page scrolls. The app scrolls inside it, then turns the page. */
-  .tour {
-    position: relative;
-    padding-inline: 0;
+  /* The top stands still: what it is, where to get it, and three screens at a size you can read. */
+  .hero {
+    padding-top: clamp(116px, 11vw, 176px);
   }
-  .tour-pin {
-    position: relative;
+  .hero-words {
     display: grid;
-    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
-    grid-template-rows: 100%;
-    height: clamp(620px, 100svh, 1080px);
-    padding-inline: var(--edge);
-    overflow: hidden;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: end;
   }
-  .tour-words {
-    position: relative;
-  }
-  .tour-text {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: clamp(128px, 11.5vw, 184px);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(28px);
-    transition: opacity 0.22s, transform 0.22s, visibility 0s 0.22s;
-  }
-  .tour-text.on {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity 0.5s 0.16s, transform 0.8s 0.16s var(--settle), visibility 0s;
-  }
-  .tour-text.before {
-    transform: translateY(-28px);
-  }
-  .tour-text h1 {
+  .hero h1 {
+    max-width: 9.5em;
     font-size: var(--huge);
+    text-wrap: wrap;
   }
-  .tour-text p {
+  .hero p {
     max-width: 27em;
-    margin-block: 1.4em 1.6em;
+    margin-bottom: 1.5em;
+    text-wrap: pretty;
   }
-  .tour-text h2 + p {
-    margin-bottom: 0;
+  .hero-phones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 5vw, 84px);
+    margin-top: clamp(48px, 5vw, 76px);
   }
-  .tour-steps {
-    position: absolute;
-    left: var(--edge);
-    bottom: clamp(36px, 4.4vw, 64px);
-    z-index: 3;
-    display: none;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--paper) 90%, var(--ink));
+  .hero-phones .phone {
+    width: 100%;
+    aspect-ratio: 880 / 1912;
+    border-radius: 13.4% / 6.2%;
   }
-  .tour.live .tour-steps {
+
+  /* Fitness, as the app draws it, for a finger to read. */
+  .fitness {
+    padding-block: var(--space) 0;
+  }
+  .form-card {
+    --fitness: #0091ff;
+    --fatigue: #db34f2;
+    margin-top: clamp(32px, 3.6vw, 56px);
+  }
+  .form-read {
     display: flex;
+    gap: clamp(20px, 3.4vw, 56px);
   }
-  .tour.live {
-    height: calc(var(--chapters) * 115svh);
+  .form-read .is-fitness {
+    color: var(--fitness);
   }
-  .tour.live .tour-pin {
-    position: sticky;
-    top: 0;
+  .form-read .is-fatigue {
+    color: var(--fatigue);
   }
-  .tour-steps button {
-    padding: 9px 17px;
-    border-radius: 99px;
-    font-size: 16px;
+  .panel .form-read dd {
+    color: inherit;
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.1;
+  }
+  .panel .form-read small {
+    font-size: max(0.42em, 15px);
     font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    transition: background 0.2s, color 0.2s;
+    color: var(--zone, #30d158);
   }
-  .tour-steps button[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--paper);
+  .form-day {
+    margin-left: auto;
+    text-align: right;
   }
-  .tour-steps button:focus-visible,
+  .form-chart {
+    position: relative;
+    margin-top: clamp(20px, 2.4vw, 36px);
+    margin-right: 34px;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .form-chart:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 8px;
+    border-radius: 8px;
+  }
+  .plot {
+    position: relative;
+    height: clamp(150px, 18vw, 250px);
+  }
+  .plot.zones {
+    height: clamp(140px, 14vw, 200px);
+    margin-top: clamp(16px, 1.8vw, 28px);
+  }
+  .plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .plot path {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .fitness-line {
+    stroke: var(--fitness);
+  }
+  .fatigue-line {
+    stroke: var(--fatigue);
+  }
+  .form-line {
+    stroke: #fff;
+  }
+  .plot .grid {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .plot .grid b {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 0;
+    transform: translateY(-50%);
+    font: 400 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0;
+    color: rgb(255 255 255 / 0.6);
+  }
+  .plot .optimal {
+    position: absolute;
+    inset-inline: 0;
+    background: rgb(48 209 88 / 0.16);
+  }
+  .plot em {
+    position: absolute;
+    left: 8px;
+    padding-top: 5px;
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: rgb(255 255 255 / 0.7);
+    text-shadow: 0 0 4px #1c1c1e, 0 0 4px #1c1c1e;
+    z-index: 1;
+  }
+  .dot {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #1c1c1e;
+  }
+  .fitness-dot {
+    background: var(--fitness);
+  }
+  .fatigue-dot {
+    background: var(--fatigue);
+  }
+  .form-dot {
+    background: var(--zone, #30d158);
+  }
+  .cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgb(255 255 255 / 0.4);
+  }
+  .form-axis {
+    margin-right: 34px;
+  }
   .others-list button:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 2px;
   }
-  .tour-phone {
-    container-type: inline-size;
-    position: relative;
-    justify-self: center;
-    width: clamp(290px, 27.5vw, 430px);
-    margin-top: clamp(92px, 8vw, 124px);
-    aspect-ratio: 440 / 956;
-  }
-  .tour-screen {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: 12.5cqw;
-    background: #000;
-    box-shadow: 0 0 0 1.6cqw #0a0a0b, 0 0 0 calc(1.6cqw + 1px) rgb(255 255 255 / 0.16), 0 40px 90px -30px rgb(0 0 0 / 0.45);
-  }
-  .tour-page {
-    position: absolute;
-    inset: 0;
-    background: #000;
-    transform: translateX(101%);
-    transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1), filter 0.7s;
-  }
-  .tour-page.on {
-    transform: none;
-  }
-  .tour-page.before {
-    transform: translateX(-30%);
-    filter: brightness(0.5);
-  }
-  .tour-long,
-  .tour-top,
-  .tour-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: none;
-  }
-  .tour-long {
-    will-change: transform;
-  }
-  /* Layers of their own, or Safari draws the moving screen above them. */
-  .tour-top,
-  .tour-bar,
-  .tour-cover,
-  .tour-cards {
-    z-index: 1;
-    will-change: transform;
-  }
-  .tour-bar {
-    opacity: 0;
-    will-change: transform, opacity;
-  }
-  .tour-cards {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  /* The curtain in front of the fitness lines, drawn aside as the page arrives. */
-  .tour-cover {
-    position: absolute;
-    left: 0;
-    top: 37.3%;
-    width: 91.5%;
-    height: 23.2%;
-    background: #000;
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-  }
-  .tour-page.on .tour-cover {
-    animation: aside 1.5s 0.45s cubic-bezier(0.4, 0, 0.15, 1) backwards;
-  }
-  @keyframes carry {
-    to {
-      translate: 0 calc(var(--chapters) * 115svh - 100dvh);
-    }
-  }
-  @keyframes aside {
-    from {
-      transform: none;
-    }
-  }
-  .tour-cards img {
-    position: absolute;
-    height: auto;
-    border-radius: 6cqw;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 22px 44px -14px rgb(0 0 0 / 0.42);
-    background: #1c1c1e;
-    opacity: 0;
-    transform: translateY(40px) scale(0.86);
-    transition: opacity 0.2s, transform 0.35s;
-  }
-  .tour-cards.on img {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.35s, transform 0.9s var(--settle);
-    transition-delay: calc(0.32s + var(--k) * 0.09s);
-  }
-  /* Scrolled on: the cards go back into the phone, where they came from. */
-  .tour-cards.on.away img {
-    opacity: 0;
-    transform: scale(0.82);
-    transition: opacity 0.25s, transform 0.4s;
-    transition-delay: 0s;
-  }
 
-  /* The calendar: larger than life, cut where the action ends. */
   /* A heading and what it means, always together. */
   .head {
     grid-column: 1 / -1;
@@ -765,7 +732,7 @@ const more = [
     margin-top: 1.1em;
     text-wrap: balance;
   }
-  /* The one phone every clip after the tour plays on. */
+  /* The one phone. */
   .phone {
     display: block;
     justify-self: center;
@@ -1902,96 +1869,39 @@ const more = [
     .end {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* Safari paints a solid block behind its bar where something as wide as the screen is pinned to the
-       edge. So here the words, the phone and the steps are pinned each on their own, and the page runs on
-       behind the bar. The margins make all three let go at the same moment, at the end of the tour. */
-    .tour {
-      --top: 432px;
-      --wide: min(68vw, 42svh);
-      --screen: max(600px, 100lvh + 90px);
-      overflow: clip;
+    /* The three screens in one row, to swipe. Today, the middle one on a desk, comes first. */
+    .hero {
+      padding-top: 104px;
     }
-    .tour-pin {
+    .hero-words {
       grid-template-columns: minmax(0, 1fr);
-      height: var(--screen);
-      overflow: visible;
+      row-gap: 1.2em;
     }
-    .tour.live .tour-pin {
-      position: static;
-      height: 100%;
+    .hero-phones {
+      grid-template-columns: repeat(3, 72vw);
+      gap: 26px;
+      margin-inline: calc(-1 * var(--edge));
+      padding: 8px calc(var(--edge) + 6px) 12px;
+      margin-top: 36px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: calc(var(--edge) + 6px);
+      scrollbar-width: none;
     }
-    .tour-pin > * {
-      grid-area: 1 / 1;
-      align-self: start;
+    .hero-phones .phone {
+      scroll-snap-align: start;
     }
-    .tour-words {
-      position: sticky;
-      top: 88px;
-      height: 0;
-      margin-top: 88px;
-      margin-bottom: calc(var(--screen) - 88px);
+    .hero-phones .on-today {
+      order: -1;
     }
-    .tour-text {
-      top: 0;
-      bottom: auto;
+    .form-read {
+      flex-wrap: wrap;
+      row-gap: 10px;
     }
-    .tour-text h1 {
-      font-size: clamp(34px, 10.4vw, 50px);
-    }
-    .tour-text p {
-      margin-block: 0.9em 1.1em;
-      font-size: 17px;
-    }
-    .tour-phone {
-      position: sticky;
-      top: var(--top);
-      width: var(--wide);
-      margin-top: var(--top);
-      margin-bottom: calc(var(--screen) - var(--top) - var(--wide) * 956 / 440);
-      transition: transform 0.8s var(--settle);
-    }
-    .tour-phone.up {
-      transform: translateY(-150px);
-    }
-    /* Carried by the scroll instead of pinned: then Safari draws the phone behind its bar too. */
-    .tour.live.carried {
-      view-timeline: --tour block;
-    }
-    .tour.carried .tour-phone {
-      position: relative;
-      top: 0;
-      animation: carry linear both;
-      animation-timeline: --tour;
-      animation-range: contain 0% contain 100%;
-    }
-    /* One card is enough beside a phone on a phone. */
-    .tour-cards img:nth-child(n + 2) {
-      display: none;
-    }
-    .tour-cards img:first-child {
-      left: auto !important;
-      right: -17%;
-      top: 25% !important;
-      width: 84% !important;
-    }
-    .tour-phone.up .tour-cards img:first-child {
-      top: 47% !important;
-    }
-    .tour-steps {
-      will-change: transform;
-      --low: calc(max(560px, 100svh) - 72px);
-      position: sticky;
-      left: auto;
-      bottom: auto;
-      top: var(--low);
-      height: 52px;
-      margin-top: var(--low);
-      margin-bottom: calc(var(--screen) - var(--low) - 52px);
-      justify-self: center;
-    }
-    .tour-steps button {
-      padding: 10px 13px;
-      font-size: 15px;
+    .form-day {
+      order: -1;
+      width: 100%;
+      text-align: left;
     }
     .others {
       grid-template: "head" "phone" "list" / minmax(0, 1fr);
@@ -2134,58 +2044,55 @@ const more = [
     update();
   }
 
-  // ---- The tour ----
+  // ---- Fitness ----
 
-  /** The page's scroll moves the app: each chapter scrolls its own screen, then the next one is pushed in. */
-  function tour(root: HTMLElement) {
-    root.classList.add("live");
-    // Safari moves scroll driven animations off the main thread only in its newer versions; the others pin.
-    const safari = Number(/Version\/(\d+).*Safari/.exec(navigator.userAgent)?.[1] ?? 0);
-    root.classList.toggle("carried", safari >= 27 && CSS.supports("animation-timeline: view()"));
-    const parts = (name: string) => [...root.querySelectorAll<HTMLElement>(`.tour-${name}`)];
-    const [texts, pages, cards] = [parts("text"), parts("page"), parts("cards")];
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>(".tour-steps button")];
-    const phone = root.querySelector<HTMLElement>(".tour-phone")!;
-    const pin = root.querySelector<HTMLElement>(".tour-pin")!;
-    const count = pages.length;
-    let shown = -1;
-    let waiting = 0;
-    // On a phone the pinned area is as tall as the tour, and the screen is what scrolls past it.
-    const length = () => (root.offsetHeight - (pin.offsetHeight < root.offsetHeight ? pin.offsetHeight : innerHeight)) / (count - 0.3);
-    const update = () => {
-      waiting = 0;
-      const at = Math.max(0, -root.getBoundingClientRect().top) / length();
-      const index = Math.min(count - 1, Math.floor(at));
-      const within = Math.min(1, Math.max(0, (at - index - 0.08) / 0.62));
-      if (index !== shown) {
-        shown = index;
-        [texts, pages, cards].forEach((group) =>
-          group.forEach((element, i) => {
-            element.classList.toggle("on", i === index);
-            element.classList.toggle("before", i < index);
-          }),
-        );
-        buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
-        phone.classList.toggle("up", index > 0);
+  /** A finger on the chart reads that day; letting go goes back to today. */
+  function form(root: HTMLElement) {
+    const area = root.querySelector<HTMLElement>("[data-chart-area]")!;
+    const cursor = root.querySelector<HTMLElement>("[data-cursor]")!;
+    const text = (name: string, value: string) => (root.querySelector(`[data-${name}]`)!.textContent = value);
+    const dot = (name: string) => root.querySelector<HTMLElement>(`[data-dot="${name}"]`)!;
+    const last = data.form.length - 1;
+    const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : "0");
+    const zone = (value: number) => (value > 20 ? ["Transition", "#ffd600"] : value > 5 ? ["Fresh", "#3cd3fe"] : value > -10 ? ["Grey zone", "#98989d"] : value >= -30 ? ["Optimal", "#30d158"] : ["High risk", "#ff4245"]);
+    let at = last;
+    const read = (index: number) => {
+      at = Math.min(last, Math.max(0, index));
+      const [fitness, fatigue] = data.form[at];
+      const value = Math.round(fitness) - Math.round(fatigue);
+      const [name, tint] = zone(value);
+      const day = new Date(2026, 7, 8 + at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).replace(/^(\w+) /, "$1, ");
+      text("fitness", `${Math.round(fitness)}`);
+      text("fatigue", `${Math.round(fatigue)}`);
+      text("form-value", signed(value));
+      text("zone", ` ${name}`);
+      text("day", day);
+      root.style.setProperty("--zone", tint);
+      const left = `${(at / last) * 100}%`;
+      for (const [key, y] of [["fitness", ((112 - fitness) / 68) * 100], ["fatigue", ((112 - fatigue) / 68) * 100], ["form", ((12 - (fitness - fatigue)) / 50) * 100]] as const) {
+        dot(key).style.left = left;
+        dot(key).style.top = `${y}%`;
       }
-      const page = pages[index];
-      const points = Number(page.dataset.scroll) * within;
-      page.querySelector<HTMLElement>(".tour-long")!.style.transform = `translate3d(0, ${(-points / 440) * phone.clientWidth}px, 0)`;
-      const bar = page.querySelector<HTMLElement>(".tour-bar");
-      if (bar) bar.style.opacity = `${Math.min(1, points / 50)}`;
-      cards[index].classList.toggle("away", points > 150);
+      cursor.style.left = left;
+      cursor.hidden = at === last;
+      area.setAttribute("aria-valuenow", `${at + 1}`);
+      area.setAttribute("aria-valuetext", `${day}: fitness ${Math.round(fitness)}, fatigue ${Math.round(fatigue)}, form ${signed(value)}, ${name}`);
     };
-    const ask = () => {
-      if (!waiting) waiting = requestAnimationFrame(update);
+    const under = (event: PointerEvent) => {
+      const box = area.getBoundingClientRect();
+      read(Math.round(((event.clientX - box.left) / box.width) * last));
     };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    buttons.forEach((button, i) =>
-      button.addEventListener("click", () => {
-        scrollTo({ top: root.offsetTop + length() * (i + 0.04), behavior: still.matches ? "auto" : "smooth" });
-      }),
-    );
-    update();
+    area.addEventListener("pointerdown", under);
+    area.addEventListener("pointermove", under);
+    area.addEventListener("pointerleave", () => read(last));
+    area.addEventListener("pointercancel", () => read(last));
+    area.addEventListener("blur", () => read(last));
+    area.addEventListener("keydown", (event) => {
+      const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+      if (!by) return;
+      event.preventDefault();
+      read(at + by);
+    });
   }
 
   // ---- The rest ----
@@ -2415,7 +2322,7 @@ const more = [
     }
     edges(page);
     widget(page.querySelector<HTMLElement>(".widgets")!);
-    tour(page.querySelector<HTMLElement>("[data-tour]")!);
+    form(page.querySelector<HTMLElement>("[data-form]")!);
     others(page.querySelector<HTMLElement>(".others")!);
     week(page.querySelector<HTMLElement>(".move")!);
     plan(page.querySelector<HTMLElement>(".create")!);
