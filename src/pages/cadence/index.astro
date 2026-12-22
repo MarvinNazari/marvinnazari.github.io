@@ -58,13 +58,51 @@ const lifting = [
   { name: "history", title: "Its whole history", text: "Each time you did it, the heaviest, and the best weight for reps.", alt: "The squat's history: from 70 to 80 kg, with its records" },
 ];
 
-const also = [
-  { name: "Best efforts", text: "Power and pace against the last six weeks and all time." },
-  { name: "Races", text: "Your next race and the days left, on Today and your Home Screen." },
-  { name: "Streaks", text: "How many weeks in a row you've trained." },
-  { name: "Library", text: "Your own workouts, and public plans from other athletes." },
-  { name: "Zones", text: "Heart rate, power and pace zones as set in intervals.icu." },
-  { name: "Units", text: "Your iPhone's, or the ones you set in intervals.icu." },
+/** The tour's chapters: a page of the app as long as it is, how far it scrolls (in the phone's points), and the cards beside it. */
+const tour = [
+  {
+    name: "Today", screen: "today", tall: 1680, scroll: 560, bar: true,
+    title: "", text: "",
+    alt: "Today in Cadence: form, the day's sessions, the next race, the week, the training plan and each sport's targets",
+    cards: [
+      { name: "week", w: 400, h: 280, place: "left:66%;top:49%;width:80%" },
+      { name: "phase", w: 400, h: 115, place: "left:84%;top:27%;width:62%" },
+    ],
+  },
+  {
+    name: "Fitness", screen: "fitness", tall: 867, scroll: 0, bar: false,
+    title: "Know your form", text: "Fitness, Fatigue and Form in intervals.icu's own zones, for six weeks or for years. Touch the chart to read a day.",
+    alt: "The Fitness page: fitness 77 and fatigue 87, with six weeks of both as lines",
+    cards: [{ name: "form", w: 440, h: 222, place: "left:58%;top:61%;width:88%" }],
+  },
+  {
+    name: "Sessions", screen: "ride", tall: 2110, scroll: 1080, bar: true,
+    title: "Open any session", text: "The route, your zones, every interval, intensity, load and energy, on one page.",
+    alt: "A ride's page: its route, distance, time, power and heart rate, zones, breakdown and intensity",
+    cards: [
+      { name: "zones", w: 420, h: 242, place: "left:60%;top:50%;width:86%" },
+      { name: "intensity", w: 195, h: 178, place: "left:-33%;top:15%;width:45%" },
+      { name: "variability", w: 195, h: 178, place: "left:88%;top:19%;width:45%" },
+    ],
+  },
+  {
+    name: "Insights", screen: "insights", tall: 1390, scroll: 440, bar: true,
+    title: "The bigger picture", text: "A board of widgets you put together yourself: your plan, your totals, your bests, your streak.",
+    alt: "The Insights board with the plan, muscles, eFTP, swim distance, streak and best 20 minutes",
+    cards: [
+      { name: "../tiles/long-runs", w: 408, h: 198, place: "left:62%;top:58%;width:84%" },
+      { name: "../tiles/goal", w: 198, h: 198, place: "left:-33%;top:14%;width:45%" },
+      { name: "../tiles/zones", w: 198, h: 198, place: "left:88%;top:22%;width:45%" },
+    ],
+  },
+];
+
+const more = [
+  { name: "Weekly targets", image: "targets", text: "Hours, distance or load for each sport, and what's left of the week.", alt: "Running this week: 55 minutes done of 1:57, with the sessions still planned" },
+  { name: "Form, day by day", image: "form", text: "The days you spent in each zone, from high risk to fresh.", alt: "The Form page: six weeks of form through its zones" },
+  { name: "Streaks", image: "streak", text: "The weeks in a row you've trained, and every day of them.", alt: "A streak of 24 weeks, with sessions per week and a map of training days" },
+  { name: "Zones and splits", image: "zones", text: "Time in each zone, then every interval or kilometre in a table.", alt: "A ride's power zones, and its breakdown by 10 km" },
+  { name: "Library and plans", image: "plans", text: "Your own workouts and plans, and public ones, added to your calendar in one go.", alt: "A four week 70.3 block: 22 workouts, 4 to 10 hours a week, ready to add to the calendar" },
 ];
 ---
 
@@ -74,26 +112,46 @@ const also = [
   description="Cadence is an iPhone app for your intervals.icu training: your day, your week, your plan and your strength, every number straight from intervals.icu."
 >
   <div class="cadence">
-    <section class="hero blue">
-      <div class="hero-words">
-        <h1>Your intervals.icu training, on&nbsp;your&nbsp;phone</h1>
-        <p>Cadence is an iPhone app for your day, your week, your plan and your strength. Every number comes straight from intervals.icu.</p>
-        <a class="store" href={STORE}>Download on the App Store</a>
-      </div>
-      <div class="hero-stage">
-        <Stage
-          eager
-          clip="today"
-          hold={1700}
-          card={{ x: 150, y: 146, w: 140, h: 84, r: 24 }}
-          at={{ x: 220, y: 330, scale: 2.4 }}
-          label="Today in Cadence: form, the day's sessions, the next race and the week"
-        >
-          <path class="gauge-track" pathLength="1" d="M 164.5 213 A 55.5 55.5 0 0 1 275.5 213" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5.2"></path>
-          <g class="gauge-dot"><circle cx="164.5" cy="213" r="5.4" fill="#fff"></circle></g>
-          <text x="220" y="205" text-anchor="middle" fill="#fff" font-size="20.5" font-weight="600">−10</text>
-          <text x="220" y="220" text-anchor="middle" fill="#fff" font-size="10.8" font-weight="600">Optimal</text>
-        </Stage>
+    <section class="tour blue" data-tour style={`--chapters:${tour.length}`}>
+      <div class="tour-pin">
+        <div class="tour-words">
+          {tour.map((chapter, i) => (
+            <div class:list={["tour-text", { on: i === 0 }]}>
+              {i === 0 ? (
+                <>
+                  <h1>Your&nbsp;intervals.icu training, on your&nbsp;phone</h1>
+                  <p>Cadence is an iPhone app for your day, your week, your plan and your strength. Every number comes straight from intervals.icu.</p>
+                  <a class="store" href={STORE}>Download on the App Store</a>
+                </>
+              ) : (
+                <>
+                  <h2>{chapter.title}</h2>
+                  <p>{chapter.text}</p>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+        <div class="tour-phone">
+          <div class="tour-screen">
+            {tour.map((chapter, i) => (
+              <div class:list={["tour-page", { on: i === 0 }]} data-scroll={chapter.scroll}>
+                <img class="tour-long" src={`/cadence/v14/tour/${chapter.screen}.webp`} width="440" height={chapter.tall} alt={chapter.alt} loading={i === 0 ? "eager" : "lazy"} />
+                {chapter.name === "Fitness" && <span class="tour-cover" aria-hidden="true"></span>}
+                {chapter.bar && <img class="tour-top" src={`/cadence/v14/tour/${chapter.screen}-top.webp`} width="440" height="115" alt="" />}
+                {chapter.bar && <img class="tour-bar" src={`/cadence/v14/tour/${chapter.screen}-bar.webp`} width="440" height="124" alt="" />}
+              </div>
+            ))}
+          </div>
+          {tour.map((chapter, i) => (
+            <div class="tour-cards" aria-hidden="true">
+              {chapter.cards.map((card, k) => <img src={new URL(`/cadence/v14/tour/${card.name}.webp`, "https://x").pathname} width={card.w} height={card.h} style={`${card.place};--k:${k}`} alt="" />)}
+            </div>
+          ))}
+        </div>
+        <div class="tour-steps" role="group" aria-label="Parts of the app">
+          {tour.map((chapter, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{chapter.name}</button>)}
+        </div>
       </div>
     </section>
 
@@ -310,11 +368,19 @@ const also = [
       <img src="/cadence/v14/tiles/gear.webp" width="1224" height="528" loading="lazy" alt="A bike's service due at 180 days or 3,000 km, and its chain at 676 of 3,000 km" />
     </section>
 
-    <section class="also">
-      <h2>Also in Cadence</h2>
-      <dl>
-        {also.map((item) => <div><dt>{item.name}</dt><dd>{item.text}</dd></div>)}
-      </dl>
+    <section class="others">
+      <h2>And there's more</h2>
+      <div class="others-list">
+        {more.map((item, i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"}>
+            <b>{item.name}</b>
+            <span class="others-text"><span>{item.text}</span></span>
+          </button>
+        ))}
+      </div>
+      <div class="others-phone">
+        {more.map((item, i) => <img class:list={{ on: i === 0 }} src={`/cadence/v14/more/${item.image}.webp`} width="880" height="1733" loading="lazy" alt={item.alt} />)}
+      </div>
     </section>
 
     <section class="stays">
@@ -420,48 +486,179 @@ const also = [
   }
 
   /* Hero: the words fill the left, the screen runs off the bottom. */
-  .hero {
+  /* The tour: one phone that stays while the page scrolls. The app scrolls inside it, then turns the page. */
+  .tour {
+    position: relative;
+    padding-inline: 0;
+  }
+  .tour-pin {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(300px, 29vw, 460px);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
     grid-template-rows: 100%;
-    column-gap: clamp(32px, 5vw, 96px);
-    height: clamp(680px, 100svh, 980px);
+    height: clamp(620px, 100svh, 1080px);
+    padding-inline: var(--edge);
     overflow: hidden;
   }
-  .hero-words {
-    align-self: end;
-    padding-bottom: clamp(40px, 5.5vw, 84px);
+  .tour-words {
+    position: relative;
   }
-  .hero-words p {
-    max-width: 31em;
-    margin-block: 1.5em 1.7em;
+  .tour-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(128px, 11.5vw, 184px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(28px);
+    transition: opacity 0.22s, transform 0.22s, visibility 0s 0.22s;
   }
-  .hero-stage {
-    padding-top: clamp(96px, 9vw, 132px);
+  .tour-text.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.5s 0.16s, transform 0.8s 0.16s var(--settle), visibility 0s;
   }
-  .gauge-track {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+  .tour-text.before {
+    transform: translateY(-28px);
   }
-  .gauge-dot {
-    transform-origin: 220px 213px;
+  .tour-text h1 {
+    font-size: clamp(44px, 4.9vw, 92px);
   }
-  .stage:global([data-state="drawing"]) .gauge-track,
-  :global([data-state="drawing"]) .gauge-track {
-    animation: draw 0.9s var(--settle) forwards;
+  .tour-text p {
+    max-width: 27em;
+    margin-block: 1.4em 1.6em;
   }
-  :global([data-state="drawing"]) .gauge-dot {
-    animation: sweep 1.3s cubic-bezier(0.3, 0, 0.1, 1) forwards;
+  .tour-text h2 + p {
+    margin-bottom: 0;
   }
-  @keyframes draw {
-    to {
-      stroke-dashoffset: 0;
+  .tour-steps {
+    position: absolute;
+    left: var(--edge);
+    bottom: clamp(36px, 4.4vw, 64px);
+    z-index: 3;
+    display: none;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 99px;
+    background: #0a49c4;
+  }
+  .tour.live .tour-steps {
+    display: flex;
+  }
+  .tour.live {
+    height: calc(var(--chapters) * 115svh);
+  }
+  .tour.live .tour-pin {
+    position: sticky;
+    top: 0;
+  }
+  .tour-steps button {
+    padding: 9px 17px;
+    border-radius: 99px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #fff;
+    transition: background 0.3s, color 0.3s;
+  }
+  .tour-steps button[aria-pressed="true"] {
+    background: #fff;
+    color: #0c0a09;
+  }
+  .tour-steps button:focus-visible,
+  .others-list button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+  .tour-phone {
+    container-type: inline-size;
+    position: relative;
+    justify-self: center;
+    width: clamp(290px, 27.5vw, 430px);
+    margin-top: clamp(92px, 8vw, 124px);
+    aspect-ratio: 440 / 956;
+  }
+  .tour-screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 12.5cqw;
+    background: #000;
+    box-shadow: 0 0 0 1.6cqw #06080c;
+  }
+  .tour-page {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    transform: translateX(101%);
+    transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1), filter 0.7s;
+  }
+  .tour-page.on {
+    transform: none;
+  }
+  .tour-page.before {
+    transform: translateX(-30%);
+    filter: brightness(0.5);
+  }
+  .tour-long,
+  .tour-top,
+  .tour-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+  .tour-long {
+    will-change: transform;
+  }
+  .tour-bar {
+    opacity: 0;
+  }
+  /* The curtain in front of the fitness lines, drawn aside as the page arrives. */
+  .tour-cover {
+    position: absolute;
+    left: 0;
+    top: 37.3%;
+    width: 91.5%;
+    height: 23.2%;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+  .tour-page.on .tour-cover {
+    animation: aside 1.5s 0.45s cubic-bezier(0.4, 0, 0.15, 1) backwards;
+  }
+  @keyframes aside {
+    from {
+      transform: none;
     }
   }
-  @keyframes sweep {
-    to {
-      transform: rotate(71deg);
-    }
+  .tour-cards img {
+    position: absolute;
+    height: auto;
+    border-radius: 6cqw;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.34);
+    background: #1c1c1e;
+    opacity: 0;
+    transform: translateY(40px) scale(0.86);
+    transition: opacity 0.2s, transform 0.35s;
+  }
+  .tour-cards.on img {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s, transform 0.9s var(--settle);
+    transition-delay: calc(0.32s + var(--k) * 0.09s);
+  }
+  /* Scrolled on: the cards go back into the phone, where they came from. */
+  .tour-cards.on.away img {
+    opacity: 0;
+    transform: scale(0.82);
+    transition: opacity 0.25s, transform 0.4s;
+    transition-delay: 0s;
   }
 
   /* The calendar: larger than life, cut where the action ends. */
@@ -1294,25 +1491,89 @@ const also = [
     border-radius: 7% / 16.2%;
   }
 
-  .also {
+  /* The rest of the app: one phone, and a list that says what is on it. */
+  .others {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template: "head phone" auto "list phone" 1fr / minmax(0, 7fr) minmax(0, 5fr);
     column-gap: clamp(32px, 6vw, 110px);
     padding-block: clamp(80px, 9.5vw, 160px);
   }
-  .also h2,
+  .others h2 {
+    grid-area: head;
+    margin-bottom: 0.7em;
+  }
+  .others-list {
+    grid-area: list;
+  }
+  .others-list button {
+    display: block;
+    width: 100%;
+    padding-block: clamp(16px, 1.5vw, 24px);
+    border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    text-align: left;
+    font-size: var(--body);
+    letter-spacing: -0.012em;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  .others-list b {
+    display: block;
+    font-size: clamp(22px, 2.1vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    opacity: 0.45;
+    transition: opacity 0.3s;
+  }
+  .others-list button:hover b,
+  .others-list button[aria-pressed="true"] b {
+    opacity: 1;
+  }
+  .others-text {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--settle);
+  }
+  .others-text > span {
+    overflow: hidden;
+    max-width: 27em;
+    opacity: 0.7;
+  }
+  .others-list button[aria-pressed="true"] .others-text {
+    grid-template-rows: 1fr;
+  }
+  .others-phone {
+    grid-area: phone;
+    container-type: inline-size;
+    position: relative;
+    justify-self: center;
+    width: min(100%, 420px);
+    aspect-ratio: 880 / 1733;
+    overflow: hidden;
+    border-radius: 48px;
+    background: #000;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .others-phone img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0;
+    transform: translateY(5%);
+    transition: opacity 0.25s, transform 0s 0.25s;
+  }
+  .others-phone img.on {
+    opacity: 1;
+    transform: none;
+    z-index: 1;
+    transition: opacity 0.35s, transform 0.7s var(--settle);
+  }
   .stays h2 {
     max-width: 7em;
   }
-  .also dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(28px, 3vw, 48px) clamp(28px, 4vw, 72px);
-  }
-  .also dd {
-    margin-top: 0.3em;
-  }
-
   .stays {
     padding-block: 0 clamp(80px, 9.5vw, 160px);
   }
@@ -1392,7 +1653,6 @@ const also = [
   }
 
   @media (max-width: 760px) {
-    .hero,
     .move,
     .create,
     .log-foot,
@@ -1400,24 +1660,67 @@ const also = [
     .gear,
     .devices,
     .widgets,
-    .also,
     .end {
       grid-template-columns: minmax(0, 1fr);
     }
-    .hero {
-      grid-template-rows: none;
-      height: auto;
-      padding-top: 104px;
-      row-gap: 44px;
+    .tour-pin {
+      grid-template-columns: minmax(0, 1fr);
+      height: 100svh;
+      min-height: 560px;
     }
-    .hero-words {
-      padding-bottom: 0;
+    .tour-words {
+      position: absolute;
+      inset: 88px var(--edge) auto;
     }
-    .hero-stage {
-      padding-top: 0;
-      height: 118vw;
-      width: 82vw;
-      margin-inline: auto;
+    .tour-text {
+      top: 0;
+      bottom: auto;
+    }
+    .tour-text h1 {
+      font-size: clamp(34px, 10.4vw, 50px);
+    }
+    .tour-text p {
+      margin-block: 0.9em 1.1em;
+      font-size: 17px;
+    }
+    .tour-phone {
+      width: min(68vw, 42svh);
+      margin-top: 0;
+      top: 432px;
+      transition: transform 0.8s var(--settle);
+    }
+    .tour-phone.up {
+      width: min(68vw, 42svh);
+      transform: translateY(-150px);
+    }
+    /* One card is enough beside a phone on a phone. */
+    .tour-cards img:nth-child(n + 2) {
+      display: none;
+    }
+    .tour-cards img:first-child {
+      left: auto !important;
+      right: -17%;
+      top: 38% !important;
+      width: 84% !important;
+    }
+    .tour-phone.up .tour-cards img:first-child {
+      top: 59% !important;
+    }
+    .tour-steps {
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+    }
+    .tour-steps button {
+      padding: 10px 13px;
+      font-size: 15px;
+    }
+    .others {
+      grid-template: "head" "phone" "list" / minmax(0, 1fr);
+    }
+    .others-phone {
+      width: 66vw;
+      margin-bottom: 40px;
     }
     .move {
       padding-top: 72px;
@@ -1489,12 +1792,6 @@ const also = [
     }
     .phases span:last-child {
       font-size: 0;
-    }
-    .also {
-      row-gap: 40px;
-    }
-    .also dl {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
@@ -1632,9 +1929,85 @@ const also = [
     draw();
   }
 
+  // ---- The tour ----
+
+  /** The page's scroll moves the app: each chapter scrolls its own screen, then the next one is pushed in. */
+  function tour(root: HTMLElement) {
+    root.classList.add("live");
+    const parts = (name: string) => [...root.querySelectorAll<HTMLElement>(`.tour-${name}`)];
+    const [texts, pages, cards] = [parts("text"), parts("page"), parts("cards")];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>(".tour-steps button")];
+    const phone = root.querySelector<HTMLElement>(".tour-phone")!;
+    const pin = root.querySelector<HTMLElement>(".tour-pin")!;
+    const count = pages.length;
+    let shown = -1;
+    let waiting = 0;
+    const length = () => (root.offsetHeight - pin.offsetHeight) / (count - 0.3);
+    const update = () => {
+      waiting = 0;
+      const at = Math.max(0, -root.getBoundingClientRect().top) / length();
+      const index = Math.min(count - 1, Math.floor(at));
+      const within = Math.min(1, Math.max(0, (at - index - 0.08) / 0.62));
+      if (index !== shown) {
+        shown = index;
+        [texts, pages, cards].forEach((group) =>
+          group.forEach((element, i) => {
+            element.classList.toggle("on", i === index);
+            element.classList.toggle("before", i < index);
+          }),
+        );
+        buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
+        phone.classList.toggle("up", index > 0);
+      }
+      const page = pages[index];
+      const points = Number(page.dataset.scroll) * within;
+      page.querySelector<HTMLElement>(".tour-long")!.style.transform = `translate3d(0, ${(-points / 440) * phone.clientWidth}px, 0)`;
+      const bar = page.querySelector<HTMLElement>(".tour-bar");
+      if (bar) bar.style.opacity = `${Math.min(1, points / 50)}`;
+      cards[index].classList.toggle("away", points > 150);
+    };
+    const ask = () => {
+      if (!waiting) waiting = requestAnimationFrame(update);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        scrollTo({ top: root.offsetTop + length() * (i + 0.04), behavior: still.matches ? "auto" : "smooth" });
+      }),
+    );
+    update();
+  }
+
+  // ---- The rest ----
+
+  /** One feature after the other while the list is on screen, until a visitor picks one. */
+  function others(root: HTMLElement) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")];
+    const images = [...root.querySelectorAll<HTMLElement>(".others-phone img")];
+    let at = 0;
+    let picked = false;
+    let timer = 0;
+    const show = (index: number) => {
+      at = index;
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
+      images.forEach((image, i) => image.classList.toggle("on", i === index));
+    };
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        picked = true;
+        clearInterval(timer);
+        show(i);
+      }),
+    );
+    new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting && !picked && !still.matches) timer = window.setInterval(() => show((at + 1) % buttons.length), 4200);
+    }, { threshold: 0.4 }).observe(root);
+  }
+
   // ---- The week ----
 
-  /** Busy, sick, on holiday: one after the other while the section is on screen, until a visitor picks one. */
   /**
    * One video, three chapters. Each opens from the same picture, holds, and closes back to it, so a
    * tap closes the week on show before the next one opens: the video never cuts.
@@ -1764,6 +2137,8 @@ const also = [
       page.querySelectorAll<HTMLElement>("[data-stage]").forEach((stage) => (stage.dataset.state = "waiting"));
     }
     widget(page.querySelector<HTMLElement>(".widgets")!);
+    tour(page.querySelector<HTMLElement>("[data-tour]")!);
+    others(page.querySelector<HTMLElement>(".others")!);
     week(page.querySelector<HTMLElement>(".move")!);
     workout(page.querySelector<HTMLElement>(".build")!);
     ride(page.querySelector<HTMLElement>(".ride")!);
