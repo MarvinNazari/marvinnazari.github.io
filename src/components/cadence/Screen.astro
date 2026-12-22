@@ -1,0 +1,275 @@
+---
+/**
+ * A real screen of the app that answers to a finger. Every state is a photograph of the app itself, and
+ * every place you can touch is where the app's own control is: a tap shows the screen the app showed next,
+ * a drag shows what the app showed under a finger there.
+ */
+import type { Screens } from "./screens";
+
+type Props = { screens: Screens; alt: string; name: string; tour?: boolean };
+const { screens, alt, name, tour = false } = Astro.props;
+const DIR = "/cadence/v14/touch/";
+---
+
+<div class="phone screen" data-screen={name} data-tour={tour ? "" : undefined}>
+  <img src={`${DIR}${screens.states[screens.start].img}`} width="880" height="1912" loading="lazy" alt={alt} />
+  <canvas width="880" height="1912" aria-hidden="true"></canvas>
+  <div class="spots"></div>
+  <script is:inline type="application/json" set:html={JSON.stringify(screens)} />
+</div>
+
+<style>
+  .screen {
+    position: relative;
+    aspect-ratio: 440 / 956;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .screen img,
+  .screen canvas,
+  .spots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .screen canvas {
+    pointer-events: none;
+  }
+  .spots :global(button),
+  .spots :global([role="slider"]) {
+    position: absolute;
+    border-radius: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .spots :global([role="slider"]) {
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .spots :global(:focus-visible) {
+    outline: 3px solid #0091ff;
+    outline-offset: 2px;
+  }
+  /* Where to touch first: a ring that shows twice as the phone comes in, then never again. */
+  .screen:global(.hinting) .spots :global(.hint)::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 2px solid rgb(255 255 255 / 0.9);
+    border-radius: 14px;
+    opacity: 0;
+    animation: hint 1.1s 0.5s 2 cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes hint {
+    0% {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen:global(.hinting) .spots :global(.hint)::after {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import type { Part, Screens, State } from "./screens";
+
+  const DIR = "/cadence/v14/touch/";
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const pictures = new Map<string, Promise<HTMLImageElement>>();
+
+  function picture(src: string) {
+    let found = pictures.get(src);
+    if (!found) {
+      const image = new Image();
+      image.src = DIR + src;
+      found = image.decode().then(() => image);
+      found.catch(() => pictures.delete(src));
+      pictures.set(src, found);
+    }
+    return found;
+  }
+
+  function screen(root: HTMLElement) {
+    const { states, start, hint = [] } = JSON.parse(root.querySelector("script")!.textContent!) as Screens;
+    const canvas = root.querySelector("canvas")!;
+    const context = canvas.getContext("2d")!;
+    const spots = root.querySelector<HTMLElement>(".spots")!;
+    const scale = canvas.width / 440;
+    let shown = start;
+    let turn = 0;
+    let touched = false;
+    let near = false;
+
+    const paint = (image: HTMLImageElement) => context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    /** The next picture over the last one, in a fifth of a second. */
+    function fade(image: HTMLImageElement, mine: number) {
+      if (still.matches) return paint(image);
+      const before = document.createElement("canvas");
+      before.width = canvas.width;
+      before.height = canvas.height;
+      const old = before.getContext("2d")!;
+      old.drawImage(root.querySelector("img")!, 0, 0, canvas.width, canvas.height);
+      old.drawImage(canvas, 0, 0);
+      const from = performance.now();
+      const step = (now: number) => {
+        if (mine !== turn) return;
+        const t = Math.min(1, (now - from) / 200);
+        context.globalAlpha = 1;
+        context.drawImage(before, 0, 0);
+        context.globalAlpha = 1 - (1 - t) ** 3;
+        paint(image);
+        context.globalAlpha = 1;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    const place = (element: HTMLElement, [x, y, width, height]: readonly number[]) =>
+      Object.assign(element.style, { left: `${(x / 440) * 100}%`, top: `${(y / 956) * 100}%`, width: `${(width / 440) * 100}%`, height: `${(height / 956) * 100}%` });
+
+    function ahead() {
+      if (!near) return;
+      const state = states[shown];
+      state.tap?.forEach(([, , , , to]) => states[to] && picture(states[to].img).catch(() => {}));
+      state.scrub?.frames.forEach((frame) => frame.parts.forEach(([src]) => picture(src).catch(() => {})));
+      state.play?.forEach((parts) => parts.forEach(([src]) => picture(src).catch(() => {})));
+    }
+
+    async function show(id: string, focus = false) {
+      const mine = ++turn;
+      const image = await picture(states[id].img).catch(() => null);
+      if (!image || mine !== turn) return;
+      shown = id;
+      fade(image, mine);
+      controls(focus);
+      ahead();
+      run(mine);
+      root.dispatchEvent(new CustomEvent("shown", { detail: id, bubbles: true }));
+    }
+
+    async function draw(parts: Part[], mine: number) {
+      const images = await Promise.all(parts.map(([src]) => picture(src))).catch(() => null);
+      const base = await picture(states[shown].img).catch(() => null);
+      if (!images || !base || mine !== turn) return;
+      context.globalAlpha = 1;
+      paint(base);
+      parts.forEach(([, x, y, width, height], i) => context.drawImage(images[i], x * scale, y * scale, width * scale, height * scale));
+    }
+
+    /** The app's own clock: a picture a second, for as long as this screen stays. */
+    function run(mine: number) {
+      const frames = states[shown].play;
+      if (!frames || still.matches) return;
+      frames.forEach((parts, i) =>
+        setTimeout(() => {
+          if (mine === turn) draw(parts, mine);
+        }, 1000 * (i + 1)),
+      );
+    }
+
+    function controls(focus = false) {
+      const state = states[shown];
+      const buttons = (state.tap ?? []).map((tap) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", tap[5]);
+        place(button, tap.slice(0, 4) as number[]);
+        if (hint.includes(tap[5]) && shown === start) button.classList.add("hint");
+        button.addEventListener("click", (event) => {
+          touched = true;
+          show(tap[4], event.detail === 0);
+        });
+        return button;
+      });
+      const all: HTMLElement[] = [...buttons];
+      if (state.scrub) all.unshift(slider(state.scrub));
+      spots.replaceChildren(...all);
+      if (focus) all[0]?.focus({ preventScroll: true });
+    }
+
+    function slider({ area, label, frames }: NonNullable<State["scrub"]>) {
+      const element = document.createElement("div");
+      place(element, area);
+      const last = frames.length - 1;
+      let at = -1;
+      const read = (index: number) => {
+        if (index === at) return;
+        at = index;
+        const mine = ++turn;
+        if (index < 0) draw([], mine);
+        else draw(frames[index].parts, mine);
+        element.setAttribute("aria-valuenow", `${index + 1}`);
+        element.setAttribute("aria-valuetext", index < 0 ? label : frames[index].text);
+      };
+      element.setAttribute("role", "slider");
+      element.tabIndex = 0;
+      element.setAttribute("aria-label", label);
+      element.setAttribute("aria-valuemin", "0");
+      element.setAttribute("aria-valuemax", `${frames.length}`);
+      element.setAttribute("aria-valuenow", "0");
+      const under = (event: PointerEvent) => {
+        touched = true;
+        const box = element.getBoundingClientRect();
+        read(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))));
+      };
+      element.addEventListener("pointerdown", under);
+      element.addEventListener("pointermove", under);
+      for (const end of ["pointerleave", "pointercancel", "blur"]) element.addEventListener(end, () => read(-1));
+      element.addEventListener("keydown", (event) => {
+        const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+        if (!by) return;
+        event.preventDefault();
+        touched = true;
+        read(Math.min(last, Math.max(0, (at < 0 ? (by > 0 ? -1 : last + 1) : at) + by)));
+      });
+      // Once, as the phone comes in, the reading runs along the chart by itself: that is how a visitor learns it can.
+      element.addEventListener("tour", async () => {
+        await Promise.all(frames.flatMap((frame) => frame.parts.map(([src]) => picture(src)))).catch(() => {});
+        const from = performance.now();
+        const LENGTH = 5200;
+        const step = (now: number) => {
+          if (touched || !element.isConnected) return;
+          const t = Math.min(1, (now - from) / LENGTH);
+          read(t < 1 ? Math.round((t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2) * last) : -1);
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      return element;
+    }
+
+    controls();
+    root.addEventListener("go", (event) => {
+      touched = true;
+      show((event as CustomEvent<string>).detail);
+    });
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      near = true;
+      ahead();
+    }, { rootMargin: "600px" }).observe(root);
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      root.classList.add("hinting");
+      if (root.hasAttribute("data-tour") && !still.matches) spots.querySelector('[role="slider"]')?.dispatchEvent(new Event("tour"));
+    }, { threshold: 0.6 }).observe(root);
+  }
+
+  document.addEventListener("astro:page-load", () => document.querySelectorAll<HTMLElement>("[data-screen]").forEach(screen));
+</script>
