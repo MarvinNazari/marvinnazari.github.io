@@ -104,7 +104,7 @@ const also = [
           hold={1500}
           card={{ x: 20.5, y: 230, w: 399, h: 111, r: 26 }}
           at={{ x: 220, y: 300, scale: 1 }}
-          label="An evening run dragged from today to tomorrow in the calendar"
+          label="The calendar through three weeks: a run dragged to tomorrow, two sick days with the missed run marked, and a holiday from Friday to Sunday"
         >
           <g class="session">
             <rect x="20.5" y="230" width="399" height="111" rx="26" class="session-card"></rect>
@@ -120,8 +120,6 @@ const also = [
             <rect x="369.5" y="323.5" width="30.5" height="6" rx="1.5" opacity=".45"></rect>
           </g>
         </Stage>
-        <img src="/cadence/v14/sick.webp" data-week="sick" loading="lazy" alt="Two days marked sick in the calendar. The run missed while sick can be moved to later." />
-        <img src="/cadence/v14/holiday.webp" data-week="holiday" loading="lazy" alt="A holiday from Friday to Sunday in the calendar, with limited training." />
       </div>
       <div class="move-words">
         <h2>Move your week</h2>
@@ -1637,39 +1635,62 @@ const also = [
   // ---- The week ----
 
   /** Busy, sick, on holiday: one after the other while the section is on screen, until a visitor picks one. */
+  /**
+   * One video, three chapters. Each opens from the same picture, holds, and closes back to it, so a
+   * tap closes the week on show before the next one opens: the video never cuts.
+   */
   function week(root: HTMLElement) {
     const video = root.querySelector("video")!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-show]")];
-    const names = buttons.map((button) => button.dataset.show!);
-    let timer = 0;
-    let picked = false;
-    let seen = false;
-    let at = 0;
-    const show = (index: number) => {
-      at = index;
-      buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
-      root.querySelectorAll<HTMLElement>("[data-week]").forEach((image) => image.classList.toggle("on", image.dataset.week === names[index]));
-      if (index === 0 && root.querySelector<HTMLElement>("[data-stage]")!.dataset.state !== "waiting") {
-        video.currentTime = 0;
-        play(video);
+    const chapters = [
+      { from: 0, open: 3.35, close: 4.95, to: 5.85 },
+      { from: 6, open: 7.3, close: 9.8, to: 10.7 },
+      { from: 10.85, open: 12, close: 14.45, to: 15.2 },
+    ];
+    let wanted: number | null = null;
+    let picked: number | null = null;
+    let frame = 0;
+    const current = () => Math.max(0, chapters.findLastIndex((chapter) => video.currentTime >= chapter.from - 0.05));
+    const mark = (index: number) => buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
+    const tick = () => {
+      frame = 0;
+      const now = video.currentTime;
+      const chapter = chapters[current()];
+      if (wanted !== null) {
+        const resting = now < chapter.from + 0.3 || now >= chapter.to;
+        if (resting) {
+          video.playbackRate = 1;
+          video.currentTime = chapters[wanted].from + 0.3;
+          wanted = null;
+        } else if (now >= chapter.open && now < chapter.close) {
+          video.currentTime = chapter.close;
+        }
+      } else if (picked !== null && now >= chapters[picked].open + 0.2 && now < chapters[picked].close) {
+        // The week a visitor chose stays open.
+        video.pause();
+        return;
       }
-      next();
+      if (wanted !== null || picked !== null) frame = requestAnimationFrame(tick);
     };
-    const next = () => {
-      clearTimeout(timer);
-      if (picked || !seen || still.matches) return;
-      timer = window.setTimeout(() => show((at + 1) % names.length), at === 0 ? 7000 : 3800);
-    };
+    video.addEventListener("timeupdate", () => {
+      if (wanted === null && picked === null) mark(current());
+    });
     buttons.forEach((button, i) =>
       button.addEventListener("click", () => {
-        picked = true;
-        show(i);
+        mark(i);
+        picked = i;
+        if (still.matches) {
+          video.preload = "auto";
+          video.currentTime = chapters[i].open + 0.2;
+          return;
+        }
+        if (root.querySelector<HTMLElement>("[data-stage]")!.dataset.state === "waiting") return;
+        wanted = i;
+        video.playbackRate = 1.6;
+        play(video);
+        if (!frame) frame = requestAnimationFrame(tick);
       }),
     );
-    new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting;
-      next();
-    }, { threshold: 0.3 }).observe(root.querySelector(".move-stage")!);
   }
 
   // ---- The workout ----
