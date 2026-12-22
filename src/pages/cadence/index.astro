@@ -65,8 +65,8 @@ const tour = [
     title: "", text: "",
     alt: "Today in Cadence: form, the day's sessions, the next race, the week, the training plan and each sport's targets",
     cards: [
-      { name: "week", w: 400, h: 280, place: "left:66%;top:49%;width:80%" },
       { name: "phase", w: 400, h: 115, place: "left:84%;top:27%;width:62%" },
+      { name: "week", w: 400, h: 280, place: "left:66%;top:49%;width:80%" },
     ],
   },
   {
@@ -420,6 +420,7 @@ const more = [
     --paper: #f5f5f4;
     --quiet: rgb(12 10 9 / 0.62);
     color: var(--ink);
+    background: var(--paper);
     font-family: Inter, system-ui, sans-serif;
     overflow-x: clip;
   }
@@ -582,6 +583,8 @@ const more = [
   .tour-screen {
     position: absolute;
     inset: 0;
+    z-index: 0;
+    isolation: isolate;
     overflow: hidden;
     border-radius: 12.5cqw;
     background: #000;
@@ -615,8 +618,22 @@ const more = [
   .tour-long {
     will-change: transform;
   }
+  /* Layers of their own, or Safari draws the moving screen above them. */
+  .tour-top,
+  .tour-bar,
+  .tour-cover,
+  .tour-cards {
+    z-index: 1;
+    will-change: transform;
+  }
   .tour-bar {
     opacity: 0;
+    will-change: transform, opacity;
+  }
+  .tour-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   /* The curtain in front of the fitness lines, drawn aside as the page arrives. */
   .tour-cover {
@@ -631,6 +648,11 @@ const more = [
   }
   .tour-page.on .tour-cover {
     animation: aside 1.5s 0.45s cubic-bezier(0.4, 0, 0.15, 1) backwards;
+  }
+  @keyframes carry {
+    to {
+      translate: 0 calc(var(--chapters) * 115svh - 100dvh);
+    }
   }
   @keyframes aside {
     from {
@@ -1663,14 +1685,34 @@ const more = [
     .end {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* Safari paints a solid block behind its bar where something as wide as the screen is pinned to the
+       edge. So here the words, the phone and the steps are pinned each on their own, and the page runs on
+       behind the bar. The margins make all three let go at the same moment, at the end of the tour. */
+    .tour {
+      --top: 432px;
+      --wide: min(68vw, 42svh);
+      --screen: max(600px, 100lvh + 90px);
+      overflow: clip;
+    }
     .tour-pin {
       grid-template-columns: minmax(0, 1fr);
-      height: 100svh;
-      min-height: 560px;
+      height: var(--screen);
+      overflow: visible;
+    }
+    .tour.live .tour-pin {
+      position: static;
+      height: 100%;
+    }
+    .tour-pin > * {
+      grid-area: 1 / 1;
+      align-self: start;
     }
     .tour-words {
-      position: absolute;
-      inset: 88px var(--edge) auto;
+      position: sticky;
+      top: 88px;
+      height: 0;
+      margin-top: 88px;
+      margin-bottom: calc(var(--screen) - 88px);
     }
     .tour-text {
       top: 0;
@@ -1684,14 +1726,26 @@ const more = [
       font-size: 17px;
     }
     .tour-phone {
-      width: min(68vw, 42svh);
-      margin-top: 0;
-      top: 432px;
+      position: sticky;
+      top: var(--top);
+      width: var(--wide);
+      margin-top: var(--top);
+      margin-bottom: calc(var(--screen) - var(--top) - var(--wide) * 956 / 440);
       transition: transform 0.8s var(--settle);
     }
     .tour-phone.up {
-      width: min(68vw, 42svh);
       transform: translateY(-150px);
+    }
+    /* Carried by the scroll instead of pinned: then Safari draws the phone behind its bar too. */
+    .tour.live.carried {
+      view-timeline: --tour block;
+    }
+    .tour.carried .tour-phone {
+      position: relative;
+      top: 0;
+      animation: carry linear both;
+      animation-timeline: --tour;
+      animation-range: contain 0% contain 100%;
     }
     /* One card is enough beside a phone on a phone. */
     .tour-cards img:nth-child(n + 2) {
@@ -1700,16 +1754,23 @@ const more = [
     .tour-cards img:first-child {
       left: auto !important;
       right: -17%;
-      top: 38% !important;
+      top: 25% !important;
       width: 84% !important;
     }
     .tour-phone.up .tour-cards img:first-child {
-      top: 59% !important;
+      top: 47% !important;
     }
     .tour-steps {
-      left: 50%;
-      bottom: max(20px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
+      will-change: transform;
+      --low: calc(max(560px, 100svh) - 72px);
+      position: sticky;
+      left: auto;
+      bottom: auto;
+      top: var(--low);
+      height: 52px;
+      margin-top: var(--low);
+      margin-bottom: calc(var(--screen) - var(--low) - 52px);
+      justify-self: center;
     }
     .tour-steps button {
       padding: 10px 13px;
@@ -1929,11 +1990,43 @@ const more = [
     draw();
   }
 
+  // ---- The browser's own bars ----
+
+  /** Safari fills the areas behind its bars with the page's background: it follows the section on screen. */
+  function edges(page: HTMLElement) {
+    const sections = [...page.querySelectorAll<HTMLElement>("section")];
+    let shown = "";
+    let waiting = 0;
+    const update = () => {
+      waiting = 0;
+      if (!page.isConnected) {
+        removeEventListener("scroll", ask);
+        return;
+      }
+      const middle = innerHeight / 2;
+      const section = sections.find((element) => element.getBoundingClientRect().bottom > middle) ?? sections[sections.length - 1];
+      const own = getComputedStyle(section).backgroundColor;
+      const colour = own === "rgba(0, 0, 0, 0)" ? "" : own;
+      if (colour === shown) return;
+      shown = colour;
+      document.documentElement.style.backgroundColor = colour;
+      document.body.style.backgroundColor = colour;
+    };
+    const ask = () => {
+      if (!waiting) waiting = requestAnimationFrame(update);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    update();
+  }
+
   // ---- The tour ----
 
   /** The page's scroll moves the app: each chapter scrolls its own screen, then the next one is pushed in. */
   function tour(root: HTMLElement) {
     root.classList.add("live");
+    // Safari moves scroll driven animations off the main thread only in its newer versions; the others pin.
+    const safari = Number(/Version\/(\d+).*Safari/.exec(navigator.userAgent)?.[1] ?? 0);
+    root.classList.toggle("carried", safari >= 27 && CSS.supports("animation-timeline: view()"));
     const parts = (name: string) => [...root.querySelectorAll<HTMLElement>(`.tour-${name}`)];
     const [texts, pages, cards] = [parts("text"), parts("page"), parts("cards")];
     const buttons = [...root.querySelectorAll<HTMLButtonElement>(".tour-steps button")];
@@ -1942,7 +2035,8 @@ const more = [
     const count = pages.length;
     let shown = -1;
     let waiting = 0;
-    const length = () => (root.offsetHeight - pin.offsetHeight) / (count - 0.3);
+    // On a phone the pinned area is as tall as the tour, and the screen is what scrolls past it.
+    const length = () => (root.offsetHeight - (pin.offsetHeight < root.offsetHeight ? pin.offsetHeight : innerHeight)) / (count - 0.3);
     const update = () => {
       waiting = 0;
       const at = Math.max(0, -root.getBoundingClientRect().top) / length();
@@ -2136,6 +2230,7 @@ const more = [
       document.documentElement.classList.add("motion");
       page.querySelectorAll<HTMLElement>("[data-stage]").forEach((stage) => (stage.dataset.state = "waiting"));
     }
+    edges(page);
     widget(page.querySelector<HTMLElement>(".widgets")!);
     tour(page.querySelector<HTMLElement>("[data-tour]")!);
     others(page.querySelector<HTMLElement>(".others")!);
