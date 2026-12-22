@@ -6,15 +6,16 @@
  */
 import type { Screens } from "./screens";
 
-type Props = { screens: Screens; alt: string; name: string; tour?: boolean };
-const { screens, alt, name, tour = false } = Astro.props;
+type Props = { screens: Screens; alt: string; name: string; label: string; tour?: boolean; first?: boolean };
+const { screens, alt, name, label, tour = false, first = false } = Astro.props;
 const DIR = "/cadence/v14/touch/";
 ---
 
-<div class="phone screen" data-screen={name} data-tour={tour ? "" : undefined}>
-  <img src={`${DIR}${screens.states[screens.start].img}`} width="880" height="1912" loading="lazy" alt={alt} />
+<div class="phone screen" data-screen={name} data-tour={tour ? "" : undefined} role="group" aria-label={label}>
+  <img src={`${DIR}${screens.states[screens.start].img}`} width="880" height="1912" loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} alt={alt} />
   <canvas width="880" height="1912" aria-hidden="true"></canvas>
   <div class="spots"></div>
+  <p class="sr-only" aria-live="polite"></p>
   <script is:inline type="application/json" set:html={JSON.stringify(screens)} />
 </div>
 
@@ -45,6 +46,26 @@ const DIR = "/cadence/v14/touch/";
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
+  .spots :global(button) {
+    touch-action: manipulation;
+  }
+  /* A finger is wider than some of the app's own small buttons drawn at this size. */
+  .spots :global(button)::before {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+  .screen:global(.waiting) {
+    cursor: progress;
+  }
+  .screen > :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .spots :global([role="slider"]) {
     cursor: ew-resize;
     touch-action: pan-y;
@@ -53,8 +74,9 @@ const DIR = "/cadence/v14/touch/";
     outline: 3px solid #0091ff;
     outline-offset: 2px;
   }
-  /* Where to touch first: a ring that shows twice as the phone comes in, then never again. */
-  .screen:global(.hinting) .spots :global(.hint)::after {
+  /* Where to touch: a ring that shows twice as the phone comes in, and on every live place after a tap beside them. */
+  .screen:global(.hinting) .spots :global(.hint)::after,
+  .screen:global(.missed) .spots :global(button)::after {
     content: "";
     position: absolute;
     inset: -3px;
@@ -62,6 +84,9 @@ const DIR = "/cadence/v14/touch/";
     border-radius: 14px;
     opacity: 0;
     animation: hint 1.1s 0.5s 2 cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen:global(.missed) .spots :global(button)::after {
+    animation: hint 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @keyframes hint {
     0% {
@@ -77,8 +102,13 @@ const DIR = "/cadence/v14/touch/";
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .screen:global(.hinting) .spots :global(.hint)::after {
+    .screen:global(.hinting) .spots :global(.hint)::after,
+    .screen:global(.missed) .spots :global(button)::after {
       animation: none;
+      opacity: 1;
+    }
+    .screen:global(.hinting:not(.missed)) .spots :global(.hint)::after {
+      opacity: 0;
     }
   }
 </style>
@@ -104,12 +134,16 @@ const DIR = "/cadence/v14/touch/";
 
   function screen(root: HTMLElement) {
     const { states, start, hint = [] } = JSON.parse(root.querySelector("script")!.textContent!) as Screens;
+    const first = root.querySelector("img")!;
     const canvas = root.querySelector("canvas")!;
     const context = canvas.getContext("2d")!;
+    const before = document.createElement("canvas");
     const spots = root.querySelector<HTMLElement>(".spots")!;
+    const said = root.querySelector<HTMLElement>('[aria-live]')!;
     const scale = canvas.width / 440;
     let shown = start;
     let turn = 0;
+    let asked = 0;
     let touched = false;
     let near = false;
 
@@ -118,11 +152,10 @@ const DIR = "/cadence/v14/touch/";
     /** The next picture over the last one, in a fifth of a second. */
     function fade(image: HTMLImageElement, mine: number) {
       if (still.matches) return paint(image);
-      const before = document.createElement("canvas");
       before.width = canvas.width;
       before.height = canvas.height;
       const old = before.getContext("2d")!;
-      old.drawImage(root.querySelector("img")!, 0, 0, canvas.width, canvas.height);
+      if (first.naturalWidth) old.drawImage(first, 0, 0, canvas.width, canvas.height);
       old.drawImage(canvas, 0, 0);
       const from = performance.now();
       const step = (now: number) => {
@@ -141,24 +174,37 @@ const DIR = "/cadence/v14/touch/";
     const place = (element: HTMLElement, [x, y, width, height]: readonly number[]) =>
       Object.assign(element.style, { left: `${(x / 440) * 100}%`, top: `${(y / 956) * 100}%`, width: `${(width / 440) * 100}%`, height: `${(height / 956) * 100}%` });
 
+    const fetchAll = (parts: Part[][]) => Promise.all(parts.flatMap((frame) => frame.map(([src]) => picture(src)))).catch(() => {});
+
     function ahead() {
       if (!near) return;
       const state = states[shown];
-      state.tap?.forEach(([, , , , to]) => states[to] && picture(states[to].img).catch(() => {}));
-      state.scrub?.frames.forEach((frame) => frame.parts.forEach(([src]) => picture(src).catch(() => {})));
-      state.play?.forEach((parts) => parts.forEach(([src]) => picture(src).catch(() => {})));
+      state.tap?.forEach(([, , , , to]) => {
+        if (!states[to]) return;
+        picture(states[to].img).catch(() => {});
+        if (states[to].film) fetchAll(states[to].film.frames);
+      });
+      if (state.scrub) fetchAll(state.scrub.frames.map((frame) => frame.parts));
+      if (state.play) fetchAll(state.play);
     }
 
-    async function show(id: string, focus = false) {
-      const mine = ++turn;
+    async function show(id: string, used?: string) {
+      const request = ++asked;
+      const slow = setTimeout(() => root.classList.add("waiting"), 150);
       const image = await picture(states[id].img).catch(() => null);
-      if (!image || mine !== turn) return;
+      clearTimeout(slow);
+      if (request !== asked) return;
+      root.classList.remove("waiting");
+      if (!image) return;
+      const mine = ++turn;
       shown = id;
       fade(image, mine);
-      controls(focus);
+      controls(used);
+      said.textContent = states[id].text ?? "";
       ahead();
       run(mine);
-      root.dispatchEvent(new CustomEvent("shown", { detail: id, bubbles: true }));
+      film(mine);
+      root.dispatchEvent(new CustomEvent("shown", { detail: id }));
     }
 
     async function draw(parts: Part[], mine: number) {
@@ -176,29 +222,54 @@ const DIR = "/cadence/v14/touch/";
       if (!frames || still.matches) return;
       frames.forEach((parts, i) =>
         setTimeout(() => {
-          if (mine === turn) draw(parts, mine);
+          if (mine === turn && root.isConnected) draw(parts, mine);
         }, 1000 * (i + 1)),
       );
     }
 
-    function controls(focus = false) {
+    /** A movement the app made, then the screen it ended on. */
+    async function film(mine: number) {
+      const state = states[shown];
+      if (!state.film) return;
+      const { frames, every, to } = state.film;
+      if (!still.matches) {
+        await fetchAll(frames);
+        const from = performance.now() + 220;
+        let last = -1;
+        await new Promise<void>((done) => {
+          const step = (now: number) => {
+            if (mine !== turn || !root.isConnected) return done();
+            const at = Math.floor((now - from) / every);
+            if (at >= frames.length) return done();
+            if (at > last && at >= 0) draw(frames[(last = at)], mine);
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }
+      if (mine === turn && root.isConnected) show(to);
+    }
+
+    function controls(used?: string) {
       const state = states[shown];
       const buttons = (state.tap ?? []).map((tap) => {
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("aria-label", tap[5]);
+        if (tap[6] !== undefined) button.setAttribute("aria-pressed", `${tap[6]}`);
         place(button, tap.slice(0, 4) as number[]);
         if (hint.includes(tap[5]) && shown === start) button.classList.add("hint");
         button.addEventListener("click", (event) => {
           touched = true;
-          show(tap[4], event.detail === 0);
+          show(tap[4], event.detail === 0 ? tap[5] : undefined);
         });
         return button;
       });
       const all: HTMLElement[] = [...buttons];
       if (state.scrub) all.unshift(slider(state.scrub));
       spots.replaceChildren(...all);
-      if (focus) all[0]?.focus({ preventScroll: true });
+      // The button that was used keeps the focus where the next screen has it too.
+      if (used) (all.find((element) => element.getAttribute("aria-label") === used) ?? all[0])?.focus({ preventScroll: true });
     }
 
     function slider({ area, label, frames }: NonNullable<State["scrub"]>) {
@@ -206,45 +277,68 @@ const DIR = "/cadence/v14/touch/";
       place(element, area);
       const last = frames.length - 1;
       let at = -1;
-      const read = (index: number) => {
+      const read = (index: number, quiet = false) => {
         if (index === at) return;
         at = index;
         const mine = ++turn;
-        if (index < 0) draw([], mine);
-        else draw(frames[index].parts, mine);
-        element.setAttribute("aria-valuenow", `${index + 1}`);
-        element.setAttribute("aria-valuetext", index < 0 ? label : frames[index].text);
+        draw(index < 0 ? [] : frames[index].parts, mine);
+        if (quiet) return;
+        element.setAttribute("aria-valuenow", `${(index < 0 ? last : index) + 1}`);
+        element.setAttribute("aria-valuetext", frames[index < 0 ? last : index].text);
       };
       element.setAttribute("role", "slider");
       element.tabIndex = 0;
       element.setAttribute("aria-label", label);
-      element.setAttribute("aria-valuemin", "0");
+      element.setAttribute("aria-valuemin", "1");
       element.setAttribute("aria-valuemax", `${frames.length}`);
-      element.setAttribute("aria-valuenow", "0");
+      element.setAttribute("aria-valuenow", `${frames.length}`);
+      element.setAttribute("aria-valuetext", frames[last].text);
       const under = (event: PointerEvent) => {
         touched = true;
         const box = element.getBoundingClientRect();
         read(Math.min(last, Math.max(0, Math.round(((event.clientX - box.left) / box.width) * last))));
       };
-      element.addEventListener("pointerdown", under);
-      element.addEventListener("pointermove", under);
-      for (const end of ["pointerleave", "pointercancel", "blur"]) element.addEventListener(end, () => read(-1));
+      // A finger that is scrolling the page past the chart doesn't read it: it has to rest, or go sideways.
+      let down: PointerEvent | null = null;
+      let rest = 0;
+      const lifted = () => {
+        clearTimeout(rest);
+        down = null;
+      };
+      element.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch") return under(event);
+        down = event;
+        rest = window.setTimeout(() => {
+          down = null;
+          under(event);
+        }, 140);
+      });
+      element.addEventListener("pointermove", (event) => {
+        if (down) {
+          if (Math.abs(event.clientX - down.clientX) < 6) return;
+          lifted();
+        }
+        under(event);
+      });
+      for (const end of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(end, lifted);
+      for (const end of ["pointerleave", "pointercancel", "blur"]) element.addEventListener(end, () => touched && read(-1));
       element.addEventListener("keydown", (event) => {
-        const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-        if (!by) return;
+        const now = at < 0 ? last : at;
+        const to = { ArrowRight: now + 1, ArrowUp: now + 1, ArrowLeft: now - 1, ArrowDown: now - 1, PageUp: now + 5, PageDown: now - 5, Home: 0, End: last }[event.key];
+        if (to === undefined) return;
         event.preventDefault();
         touched = true;
-        read(Math.min(last, Math.max(0, (at < 0 ? (by > 0 ? -1 : last + 1) : at) + by)));
+        read(Math.min(last, Math.max(0, to)));
       });
       // Once, as the phone comes in, the reading runs along the chart by itself: that is how a visitor learns it can.
       element.addEventListener("tour", async () => {
-        await Promise.all(frames.flatMap((frame) => frame.parts.map(([src]) => picture(src)))).catch(() => {});
+        await fetchAll(frames.map((frame) => frame.parts));
         const from = performance.now();
         const LENGTH = 5200;
         const step = (now: number) => {
           if (touched || !element.isConnected) return;
           const t = Math.min(1, (now - from) / LENGTH);
-          read(t < 1 ? Math.round((t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2) * last) : -1);
+          read(t < 1 ? Math.round((t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2) * last) : -1, true);
           if (t < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
@@ -257,18 +351,26 @@ const DIR = "/cadence/v14/touch/";
       touched = true;
       show((event as CustomEvent<string>).detail);
     });
+    // A tap beside the live places shows where they are.
+    spots.addEventListener("click", (event) => {
+      if (event.target !== spots) return;
+      root.classList.remove("missed");
+      void root.offsetWidth;
+      root.classList.add("missed");
+      setTimeout(() => root.classList.remove("missed"), 950);
+    });
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       near = true;
       ahead();
-    }, { rootMargin: "600px" }).observe(root);
+    }, { rootMargin: "120px" }).observe(root);
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       root.classList.add("hinting");
       if (root.hasAttribute("data-tour") && !still.matches) spots.querySelector('[role="slider"]')?.dispatchEvent(new Event("tour"));
-    }, { threshold: 0.6 }).observe(root);
+    }, { threshold: Math.min(0.6, (innerHeight / Math.max(1, root.offsetHeight)) * 0.8) }).observe(root);
   }
 
   document.addEventListener("astro:page-load", () => document.querySelectorAll<HTMLElement>("[data-screen]").forEach(screen));
