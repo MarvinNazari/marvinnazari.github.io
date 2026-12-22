@@ -33,11 +33,38 @@ const sets = [
   { set: "3", before: "70 kg × 5", kg: "72.5", reps: "5" },
 ];
 
+// The app's own widgets, cut from its What's New pages: name, columns × rows, what they show.
+const wall = [
+  { name: "plan", size: "large", text: "The plan: Build, week 7 of 25, 1h 10m of 3h 15m" },
+  { name: "long-runs", size: "wide", text: "34 long runs, by month" },
+  { name: "zones", size: "", text: "Time in heart rate zones" },
+  { name: "days", size: "", text: "Days with a run this month" },
+  { name: "streak", size: "", text: "A streak of 24 weeks" },
+  { name: "eftp", size: "", text: "Ride eFTP, 274 watts, up 34" },
+  { name: "all-sports", size: "wide", text: "Time by sport in 28 days" },
+  { name: "goal", size: "", text: "83.6 of 600 km ridden in November" },
+  { name: "swim", size: "", text: "81,598 metres swum this year" },
+  { name: "run", size: "more", text: "815 km run this year" },
+  { name: "cs", size: "more", text: "Run critical speed, 4:23 per kilometre" },
+  { name: "ride-time", size: "wide more", text: "Ride time by month" },
+  { name: "20min", size: "more", text: "Best 20 minute ride, 289 watts" },
+  { name: "5km", size: "more", text: "Best 5 km, 24:09" },
+  { name: "shoes", size: "more", text: "Running shoes, 115 of 700 km" },
+];
+
+const lifting = [
+  { name: "session", title: "Muscles and records", text: "What the session worked, and every best you beat.", alt: "A strength session: the muscles worked in purple, 5,905 kg lifted, and its new bests" },
+  { name: "exercise", title: "Every exercise explained", text: "How to do it, the muscles it works, and what to do instead.", alt: "The barbell squat's page: muscles, how to, history and alternatives" },
+  { name: "history", title: "Its whole history", text: "Each time you did it, the heaviest, and the best weight for reps.", alt: "The squat's history: from 70 to 80 kg, with its records" },
+];
+
 const also = [
-  { name: "Gear", text: "Distance on every bike and pair of shoes, their parts, and when to replace them." },
   { name: "Best efforts", text: "Power and pace against the last six weeks and all time." },
+  { name: "Races", text: "Your next race and the days left, on Today and your Home Screen." },
+  { name: "Streaks", text: "How many weeks in a row you've trained." },
   { name: "Library", text: "Your own workouts, and public plans from other athletes." },
   { name: "Zones", text: "Heart rate, power and pace zones as set in intervals.icu." },
+  { name: "Units", text: "Your iPhone's, or the ones you set in intervals.icu." },
 ];
 ---
 
@@ -93,10 +120,17 @@ const also = [
             <rect x="369.5" y="323.5" width="30.5" height="6" rx="1.5" opacity=".45"></rect>
           </g>
         </Stage>
+        <img src="/cadence/v14/sick.webp" data-week="sick" loading="lazy" alt="Two days marked sick in the calendar. The run missed while sick can be moved to later." />
+        <img src="/cadence/v14/holiday.webp" data-week="holiday" loading="lazy" alt="A holiday from Friday to Sunday in the calendar, with limited training." />
       </div>
       <div class="move-words">
         <h2>Move your week</h2>
-        <p>Drag a session to another day and it moves on intervals.icu too. Add a workout, a race or a note, and mark the days you're sick or away.</p>
+        <p>Drag a session to another day and it moves on intervals.icu too. Mark the days you're sick, injured or away, and Cadence asks what to do with the sessions you miss.</p>
+        <div class="weeks" role="group" aria-label="What happened this week">
+          <button type="button" data-show="move" aria-pressed="true">Busy day</button>
+          <button type="button" data-show="sick" aria-pressed="false">Sick</button>
+          <button type="button" data-show="holiday" aria-pressed="false">Holiday</button>
+        </div>
       </div>
     </section>
 
@@ -125,7 +159,7 @@ const also = [
       </dl>
     </section>
 
-    <section class="create">
+    <section class="create blue">
       <div class="create-words">
         <h2>Or start a new one</h2>
         <p>Pick your race, your sports and how much you train in a week. Cadence lays out the weeks up to race day and puts them on your intervals.icu calendar.</p>
@@ -187,6 +221,44 @@ const also = [
       </dl>
     </section>
 
+    <section class="log">
+      <h2>Log every set</h2>
+      <div class="sets" data-in aria-hidden="true">
+        {sets.map((row, i) => (
+          <div class="set" style={`--i:${i}`}>
+            <span>{row.set}</span>
+            <span class="before">{row.before}</span>
+            <span>{row.kg}<small> kg</small></span>
+            <span>{row.reps}<small> reps</small></span>
+            <svg viewBox="0 0 26 26"><circle class="ring" cx="13" cy="13" r="11"></circle><g class="tick"><circle cx="13" cy="13" r="12"></circle><path d="M 8 13.4 L 11.6 17 L 18.2 9"></path></g></svg>
+          </div>
+        ))}
+      </div>
+      <div class="log-foot">
+        <div class="log-more">
+          <p>Plan a strength session like any other workout, then tick the sets as you do them. The rest timer starts by itself, last time's numbers stand beside today's, and the sets are saved on the activity.</p>
+          <figure>
+            <img src="/cadence/v14/tiles/rest.webp" width="1020" height="441" loading="lazy" alt="Lock Screen: resting 1:12 before set 3 of 4, with minus 15, plus 15 and Skip" class="rest" />
+            <figcaption>The next set and the rest timer stay on your Lock Screen.</figcaption>
+          </figure>
+        </div>
+        <video src="/cadence/v14/log.mp4" poster="/cadence/v14/log.jpg" muted loop playsinline preload="none" data-clip aria-label="The strength logger: a set ticked and the rest timer starting"></video>
+      </div>
+      <div class="lifting">
+        {lifting.map((screen) => (
+          <figure>
+            <img src={`/cadence/v14/${screen.name}.webp`} width="880" height="1560" loading="lazy" alt={screen.alt} />
+            <figcaption><b>{screen.title}</b>{screen.text}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="wall strong">
+        <img src="/cadence/v14/tiles/groups.webp" class="large" loading="lazy" alt="Muscle groups widget: what 28 days worked" />
+        <img src="/cadence/v14/tiles/muscles-wide.webp" class="wide" loading="lazy" alt="Muscles widget: glutes, shoulders, abs and hamstrings this week" />
+        <img src="/cadence/v14/tiles/records.webp" class="wide" loading="lazy" alt="Strength records widget" />
+      </div>
+    </section>
+
     <section class="ride" data-in>
       <div class="ride-words">
         <h2>Every interval</h2>
@@ -203,25 +275,6 @@ const also = [
         {data.ride.map((step, i) => (
           <div class={`step z${step.zone}`} style={`flex-grow:${step.s};height:${(step.w / hardest) * 100}%;--i:${i}`}></div>
         ))}
-      </div>
-    </section>
-
-    <section class="log" data-in>
-      <h2>Log every set</h2>
-      <div class="sets" aria-hidden="true">
-        {sets.map((row, i) => (
-          <div class="set" style={`--i:${i}`}>
-            <span>{row.set}</span>
-            <span class="before">{row.before}</span>
-            <span>{row.kg}<small> kg</small></span>
-            <span>{row.reps}<small> reps</small></span>
-            <svg viewBox="0 0 26 26"><circle class="ring" cx="13" cy="13" r="11"></circle><g class="tick"><circle cx="13" cy="13" r="12"></circle><path d="M 8 13.4 L 11.6 17 L 18.2 9"></path></g></svg>
-          </div>
-        ))}
-      </div>
-      <div class="log-foot">
-        <p>Plan a strength session like any other workout, then tick the sets as you do them. The rest timer starts by itself, last time's numbers stand beside today's, and the sets are saved on the activity.</p>
-        <video src="/cadence/v14/log.mp4" poster="/cadence/v14/log.jpg" muted loop playsinline preload="none" data-clip aria-label="The strength logger: a set ticked and the rest timer starting"></video>
       </div>
     </section>
 
@@ -246,6 +299,17 @@ const also = [
         </div>
       </div>
       <p class="widgets-note">A widget in Cadence is a sentence. Tap a word to change it, then put it on your board or your Home Screen.</p>
+      <div class="wall">
+        {wall.map((tile) => <img src={`/cadence/v14/tiles/${tile.name}.webp`} class={tile.size} alt={tile.text} loading="lazy" />)}
+      </div>
+    </section>
+
+    <section class="gear">
+      <div>
+        <h2>Bikes, shoes and parts</h2>
+        <p>The distance on everything you ride and run in, reminders for the next service, and a new chain when the old one is worn.</p>
+      </div>
+      <img src="/cadence/v14/tiles/gear.webp" width="1224" height="528" loading="lazy" alt="A bike's service due at 180 days or 3,000 km, and its chain at 676 of 3,000 km" />
     </section>
 
     <section class="also">
@@ -289,6 +353,7 @@ const also = [
     --body: clamp(18px, 1.55vw, 23px);
     --settle: cubic-bezier(0.16, 1, 0.3, 1);
     --ink: #0c0a09;
+    --paper: #f5f5f4;
     --quiet: rgb(12 10 9 / 0.62);
     color: var(--ink);
     font-family: Inter, system-ui, sans-serif;
@@ -296,6 +361,7 @@ const also = [
   }
   :global(html.dark) .cadence {
     --ink: #fafaf9;
+    --paper: #1c1917;
     --quiet: rgb(250 250 249 / 0.66);
   }
   section {
@@ -422,6 +488,51 @@ const also = [
     max-width: 25em;
     margin-top: 1.4em;
   }
+  .move-stage {
+    position: relative;
+  }
+  .move-stage img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 11% / 5.06%;
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  .move-stage img.on {
+    opacity: 1;
+  }
+  :global(html.dark) .move-stage img {
+    outline: 1px solid rgb(255 255 255 / 0.18);
+    outline-offset: -1px;
+  }
+  .weeks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.8em;
+  }
+  .weeks button {
+    min-height: 44px;
+    padding: 0 1.05em;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.3s, color 0.3s;
+  }
+  .weeks button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .weeks button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
   .session {
     fill: var(--ink);
     font-family: Inter, sans-serif;
@@ -539,7 +650,8 @@ const also = [
     background: var(--blue);
   }
   .create-words h2 {
-    max-width: 6em;
+    max-width: 7em;
+    font-size: clamp(34px, 4.1vw, 66px);
   }
   .create-words p {
     max-width: 27em;
@@ -558,7 +670,7 @@ const also = [
   .log {
     background: #000;
     color: #fff;
-    padding-block: clamp(80px, 9.5vw, 160px) 0;
+    padding-block: clamp(80px, 9.5vw, 160px);
   }
   .log p {
     color: rgb(255 255 255 / 0.7);
@@ -624,6 +736,64 @@ const also = [
   .log-foot p {
     max-width: 27em;
   }
+  .log-more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: clamp(28px, 3vw, 52px) clamp(20px, 2.4vw, 40px);
+    padding-bottom: clamp(56px, 6vw, 100px);
+  }
+  .log-more p,
+  .log-more figure:first-of-type {
+    grid-column: 1 / -1;
+  }
+  .log-more figcaption {
+    margin-top: 0.8em;
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .log-more img {
+    width: 100%;
+    height: auto;
+  }
+  .log-more .rest {
+    max-width: 520px;
+    border-radius: 7.4% / 17%;
+  }
+  .lifting {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 3.4vw, 64px);
+    margin-top: clamp(80px, 9vw, 150px);
+  }
+  .lifting img {
+    width: 100%;
+    height: auto;
+    border-radius: 11% 11% 0 0 / 6.2% 6.2% 0 0;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-bottom: 0;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+  .lifting figcaption {
+    margin-top: 0.6em;
+    font-size: var(--body);
+    line-height: 1.42;
+    letter-spacing: -0.012em;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .lifting b {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .wall.strong {
+    --across: 4;
+    margin-top: clamp(56px, 6vw, 100px);
+  }
+
   .log-foot video {
     width: 100%;
     max-width: 480px;
@@ -633,6 +803,7 @@ const also = [
     border-radius: 48px 48px 0 0;
     border: 1px solid rgb(255 255 255 / 0.22);
     border-bottom: 0;
+    mask-image: linear-gradient(#000 82%, transparent);
   }
 
   /* The app's zone colours, as its own charts give them for seven zones. */
@@ -1083,6 +1254,48 @@ const also = [
     max-width: 27em;
   }
 
+  .wall {
+    container-type: inline-size;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    --across: 7;
+    gap: clamp(8px, 1vw, 18px);
+    margin-top: clamp(12px, 2vw, 36px);
+  }
+  .wall img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: calc(15cqw / var(--across));
+  }
+  .wall .wide {
+    grid-column: span 2;
+    aspect-ratio: auto;
+  }
+  .wall .large {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .gear {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: center;
+    padding-block: clamp(80px, 9.5vw, 160px) 0;
+  }
+  .gear p {
+    max-width: 24em;
+    margin-top: 1.4em;
+  }
+  .gear img {
+    width: 100%;
+    height: auto;
+    border-radius: 7% / 16.2%;
+  }
+
   .also {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -1186,6 +1399,7 @@ const also = [
     .create,
     .log-foot,
     .build,
+    .gear,
     .devices,
     .widgets,
     .also,
@@ -1221,7 +1435,7 @@ const also = [
       height: 200vw;
     }
     .create {
-      padding: 72px 0 0;
+      padding: 0;
       row-gap: 44px;
     }
     .create-words {
@@ -1235,6 +1449,36 @@ const also = [
     }
     .log-foot {
       row-gap: 44px;
+    }
+    .create {
+      padding-top: 24px;
+    }
+    .gear {
+      row-gap: 36px;
+    }
+    .wall,
+    .wall.strong {
+      --across: 2;
+    }
+    /* Side by side on a phone too: swiped, one and a bit at a time. */
+    .lifting {
+      grid-template-columns: repeat(3, 72vw);
+      gap: 20px;
+      margin-inline: calc(-1 * var(--edge));
+      padding-inline: var(--edge);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+    }
+    .lifting figure {
+      scroll-snap-align: start;
+    }
+    .log-more {
+      padding-bottom: 0;
+    }
+    .wall .more {
+      display: none;
     }
     .wrist {
       width: 62vw;
@@ -1285,6 +1529,11 @@ const also = [
     move.style.transform = small;
     stage.dataset.state = "drawing";
     video.preload = "auto";
+    video.play().then(() => {
+      if (stage.dataset.state !== "drawing") return;
+      video.pause();
+      video.currentTime = 0;
+    }).catch(() => {});
     window.setTimeout(() => {
       const timing = { duration: 950, easing: SETTLE, fill: "both" } as const;
       stage.dataset.state = "grown";
@@ -1385,6 +1634,44 @@ const also = [
     draw();
   }
 
+  // ---- The week ----
+
+  /** Busy, sick, on holiday: one after the other while the section is on screen, until a visitor picks one. */
+  function week(root: HTMLElement) {
+    const video = root.querySelector("video")!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-show]")];
+    const names = buttons.map((button) => button.dataset.show!);
+    let timer = 0;
+    let picked = false;
+    let seen = false;
+    let at = 0;
+    const show = (index: number) => {
+      at = index;
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", `${i === index}`));
+      root.querySelectorAll<HTMLElement>("[data-week]").forEach((image) => image.classList.toggle("on", image.dataset.week === names[index]));
+      if (index === 0 && root.querySelector<HTMLElement>("[data-stage]")!.dataset.state !== "waiting") {
+        video.currentTime = 0;
+        play(video);
+      }
+      next();
+    };
+    const next = () => {
+      clearTimeout(timer);
+      if (picked || !seen || still.matches) return;
+      timer = window.setTimeout(() => show((at + 1) % names.length), at === 0 ? 7000 : 3800);
+    };
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        picked = true;
+        show(i);
+      }),
+    );
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      next();
+    }, { threshold: 0.3 }).observe(root.querySelector(".move-stage")!);
+  }
+
   // ---- The workout ----
 
   function workout(root: HTMLElement) {
@@ -1456,6 +1743,7 @@ const also = [
       page.querySelectorAll<HTMLElement>("[data-stage]").forEach((stage) => (stage.dataset.state = "waiting"));
     }
     widget(page.querySelector<HTMLElement>(".widgets")!);
+    week(page.querySelector<HTMLElement>(".move")!);
     workout(page.querySelector<HTMLElement>(".build")!);
     ride(page.querySelector<HTMLElement>(".ride")!);
 
