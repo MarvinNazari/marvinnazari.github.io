@@ -48,8 +48,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <a class="store" href={STORE}>Download on the App Store</a>
         </div>
       </div>
-      <Clip name="hero" first width={2400} height={1200} alt="Cards from Cadence turn over to the next, one at a time: the week, the plan, a ride’s route, sets of squats, fitness, a workout’s steps, the rest timer and widgets" />
-      <Clip name="hero-tall" first alt="Cards from Cadence turn over to the next, one at a time: the week, a ride’s route, sets of squats, a workout’s steps, fitness and the plan" />
+      <Clip name="hero" first width={2400} height={1200} alt="A wall of cards from Cadence, one group at a time up close: the week with fitness and the plan, a workout and the same one on an Apple Watch, a ride on the map, sets of squats, heart rate and power, and a widget changed by a word. Then the whole wall" />
+      <Clip name="hero-tall" first alt="Cards from Cadence, one group at a time: the week and fitness, a workout, a ride on the map, sets of squats, heart rate, and a widget changed by a word. Then all of them together" />
     </section>
 
     <section class="two">
@@ -337,7 +337,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   .hero > :global(.motion) {
     margin-top: clamp(36px, 4.4vw, 68px);
   }
-  .hero > :global([data-clip="hero-tall"]) {
+  .hero > :global(.motion[data-clip="hero-tall"]) {
     display: none;
   }
 
@@ -682,10 +682,10 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       row-gap: 72px;
     }
     /* A phone gets the hero's tall one, a column of cards at a size you can read. */
-    .hero > :global([data-clip="hero"]) {
+    .hero > :global(.motion[data-clip="hero"]) {
       display: none;
     }
-    .hero > :global([data-clip="hero-tall"]) {
+    .hero > :global(.motion[data-clip="hero-tall"]) {
       display: block;
     }
     .hero {
