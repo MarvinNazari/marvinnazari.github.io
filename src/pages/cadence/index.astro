@@ -105,17 +105,39 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       <div class="words">
         <h2>Every ride, run and&nbsp;swim</h2>
         <p>See where you were, how hard it was and what your heart did, anywhere along the way. Then every interval in a table, with the columns you choose.</p>
-        <p>Power, pace and heart rate have pages of their own, with your zones, your bests and the curve against your last 42 days and all time.</p>
+        <p>If it was planned, the plan is there too, with how much of it you did.</p>
       </div>
-      <Clip name="ride" alt="A ride’s route draws itself on the map, and a point follows it with the watts and heart rate there. Then its intervals in a table, and best powers" />
+      <Clip name="ride" alt="A ride’s route draws itself on the map, and a point follows it with the watts and heart rate there. Then the ride’s numbers, and its intervals in a table" />
+    </section>
+
+    <section class="pages">
+      <div class="words">
+        <h2>Heart rate, power and&nbsp;pace</h2>
+        <p>Each has a page of its own. Tap the number on a session to open it.</p>
+      </div>
+      <div class="trio">
+        <div>
+          <Clip name="heart" alt="A run’s heart rate from start to end, with its max, recovery and TRIMP. Its zones fill, then the time at each heart rate, then the heart rate curve against the last 42 days and all time" />
+          <p>How long you were in each zone and at each heart rate, and the highest you held for a minute or for ten, next to your last 42 days and all time.</p>
+        </div>
+        <div>
+          <Clip name="power" alt="A ride’s power, interval by interval, with variability, efficiency, intensity and work. Its zones fill, then the time at each power, then the power curve and best efforts" />
+          <p>Normalized power, variability, intensity and work. Your FTP, eFTP and W′ on that day, and what your heart did for the same watts early and late in the ride.</p>
+        </div>
+        <div>
+          <Clip name="pace" alt="A run’s pace, then its grade adjusted pace. Its zones fill, then the time at each pace, then the pace curve and best times from 400 m to 10 km" />
+          <p>Switch to GAP to see your pace without the hills. Your best times in the run, from 400 m to 10 km, stand beside your best ever.</p>
+        </div>
+      </div>
     </section>
 
     <section class="two flip">
       <div class="words">
         <h2>Your form</h2>
-        <p>Fitness and Fatigue from six weeks to a year, and Form in intervals.icu’s own zones. Add its projection and you see up to four weeks ahead.</p>
+        <p>Follow your fitness as it builds, over six weeks or a whole year, with fatigue beside it.</p>
+        <p>Form is the difference between the two. See which of intervals.icu’s zones you are in today, how many days you spent in each, and where your planned training takes you over the next four weeks.</p>
       </div>
-      <Clip name="form" alt="Fitness 77, fatigue 87 and form −10. Then six weeks of form, day by day, in its zones" />
+      <Clip name="form" alt="Fitness 77, fatigue 87 and form −10. Fitness builds from 61 to 78 over six weeks, with fatigue above it. Then form through its zones, and how many days were in each" />
     </section>
 
     <section class="widgets" id="widgets">
@@ -124,11 +146,11 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <h2>Make your own widgets</h2>
           <p>A widget in Cadence is a sentence. Tap a word to change it: the sport, what to count, how far back, what to compare it with. The widget redraws with your own numbers.</p>
         </div>
-        <Clip name="widgets" alt="A widget and its sentence: total distance of my rides this year. The word distance becomes time, bars become a line, and then a board of widgets" />
+        <Clip name="widgets" alt="A widget and its sentence: total distance of my rides this year. A word is tapped, others fan out, and the new one flies in: time, then swims, then the fastest 5 km. The widget turns over each time, and then there is a board of them" />
       </div>
       <div class="words examples-words">
-        <h3>Every widget starts as a sentence</h3>
-        <p>There are 48 ready-made ones, and you see those that fit your training. Change a word and you have one of your own.</p>
+        <h3>Or start from a ready-made one</h3>
+        <p>These come with the app, and you see the ones that fit your training. Change a word and it is yours.</p>
       </div>
       <div class="examples">
         {examples.map((row) => (
@@ -342,6 +364,29 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(20px, 2.4vw, 36px);
+  }
+  /* The pages behind a session's numbers, three side by side and in step. */
+  .pages {
+    padding-top: var(--space);
+  }
+  .pages > .words {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: end;
+  }
+  .pages h2 {
+    max-width: 8.6em;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+    margin-top: clamp(36px, 4.4vw, 68px);
+  }
+  .trio p {
+    margin-top: 1.1em;
+    font-size: 17px;
   }
   section.duo {
     column-gap: clamp(28px, 4.4vw, 72px);
@@ -587,9 +632,32 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       columns: 2;
     }
   }
+  /* Too narrow for three: each stands beside its words. */
+  @media (max-width: 1000px) {
+    .trio,
+    .trio > div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+    }
+    .trio > div {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(32px, 6vw, 110px);
+      align-items: center;
+    }
+    .trio p {
+      margin-top: 0;
+      font-size: var(--body);
+    }
+  }
   @media (max-width: 760px) {
+    .trio > div {
+      row-gap: 20px;
+    }
     .two,
     .two.flip,
+    .trio > div,
+    .pages > .words,
     .duo,
     .log > .words,
     .stays,
