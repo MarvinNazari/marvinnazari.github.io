@@ -1,15 +1,15 @@
 ---
-/** A screen of the app, playing by itself while it is on screen. It starts and ends on its poster. */
+/** The app’s own cards on a black stage, moving to show one idea while they are on screen. It ends on its first picture. */
 interface Props {
   name: string;
   alt: string;
-  /** The first one on the page is there from the start. */
+  /** The first ones on the page are there from the start. */
   first?: boolean;
-  /** Cards on a stage of their own, 4:5, not a screen in a phone. */
-  motion?: boolean;
+  width?: number;
+  height?: number;
 }
-const { name, alt, first, motion } = Astro.props;
-const src = `/cadence/v14/live/${name}`;
+const { name, alt, first, width = 1080, height = 1350 } = Astro.props;
+const src = `/cadence/v14/live/${name}-motion`;
 ---
 
-<video class={motion ? "motion" : "phone"} data-clip data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width={motion ? 1080 : 720} height={motion ? 1350 : 1564} muted playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>
+<video class="motion" data-clip={name} data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width={width} height={height} style={`aspect-ratio: ${width} / ${height}`} muted loop playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>

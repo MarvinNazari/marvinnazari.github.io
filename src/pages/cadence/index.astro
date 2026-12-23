@@ -3,20 +3,8 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Clip from "@components/cadence/Clip.astro";
 import { features } from "../../data/cadence-features";
 
-// Every picture on this page is the app itself, running on a sample athlete’s training on intervals.icu.
+// Everything that moves here is cut out of the app itself, running on a sample athlete’s training on intervals.icu.
 const STORE = "https://apps.apple.com/app/id6811872692";
-
-// The two screens beside the first phone.
-const beside = [
-  { name: "ride", alt: "A ride’s page: its route, distance and time" },
-  { name: "insights", alt: "The Insights board: time by sport, run distance and eFTP" },
-];
-
-const lifting = [
-  { name: "session", title: "Your new bests", text: "Your heaviest set, best set and best session, each with its trophy.", alt: "A strength session’s new bests, 72.5 kg for five squats among them, and its exercises with a trophy on the record sets" },
-  { name: "exercise", title: "More than 900 exercises", text: "How to do each one, the muscles it works, and similar ones to swap to.", alt: "The barbell squat’s page: its muscles, how to do it, and your heaviest and best set" },
-  { name: "history", title: "Every session of one lift", text: "Your heaviest set, and your best weight at each number of reps.", alt: "The squat’s history: six sessions since 28 September, 80 kg the heaviest, with its records" },
-];
 
 // Widgets from the app’s own gallery, each with the sentence that makes it.
 const examples: { name: string; wide?: true; text: string }[][] = [
@@ -60,12 +48,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <a class="store" href={STORE}>Download on the App Store</a>
         </div>
       </div>
-      <div class="hero-phones">
-        <Clip name="today" first alt="Today in Cadence: fitness 77, form −10, fatigue 87, a swim done and a run planned. The run opens, then the streak: 24 weeks" />
-        {beside.map((screen) => (
-          <img class="phone" data-side={screen.name} src={`/cadence/v14/hero/${screen.name}.webp`} width="880" height="1912" fetchpriority="low" alt={screen.alt} />
-        ))}
-      </div>
+      <Clip name="hero" first width={2400} height={1200} alt="Cards from Cadence turn over to the next, one at a time: the week, the plan, a ride’s route, sets of squats, fitness, a workout’s steps, the rest timer and widgets" />
+      <Clip name="hero-tall" first alt="Cards from Cadence turn over to the next, one at a time: the week, a ride’s route, sets of squats, a workout’s steps, fitness and the plan" />
     </section>
 
     <section class="two">
@@ -74,96 +58,56 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <p>Today starts with your form and the day’s sessions. Further down is the week: what you did, what is planned, and how much is left in each sport.</p>
         <p>Set a weekly target in hours, distance or load. A week with training in it keeps your streak.</p>
       </div>
-      <Clip name="week" alt="Further down Today: the week day by day, and time left in each sport. Run opens with its weekly target and sessions" />
+      <Clip name="today" alt="The week so far, day by day. Time left in ride, run and swim. 17 days to the next race. A streak of 24 weeks" />
     </section>
 
-    <section class="two flip shown">
+    <section class="two flip">
       <div class="words">
         <h2>Move your week</h2>
         <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
         <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
       </div>
-      <Clip name="week-motion" motion alt="Today’s run is carried to tomorrow. Sick for two days: the missed run goes to Saturday. Away for the weekend: a holiday from Friday to Sunday, with the long run still on Sunday" />
+      <Clip name="week" alt="Today’s run is carried to tomorrow. Sick for two days: the missed run goes to Saturday. Away for the weekend: a holiday from Friday to Sunday, with the long run still on Sunday" />
     </section>
 
-    <section class="three">
+    <section class="two">
       <div class="words">
         <h2>Plan to race&nbsp;day</h2>
         <p>What each week asked for, what you did, and how far it is to the race.</p>
         <p>No plan yet? Pick your race, your sports and how much you train in a week. Cadence lays out the phases and weekly targets and puts them on your intervals.icu calendar. It sets how much to train each week, not which workouts.</p>
       </div>
-      <div class="pair">
-        <figure>
-          <Clip name="plan" alt="The plan for Costa Brava 70.3: a finger goes along the weeks, each with what it asked for and what you did" />
-          <figcaption>The plan you’re on</figcaption>
-        </figure>
-        <figure>
-          <Clip name="new-plan" alt="New Plan: the hours a week go up and the weeks drawn above grow with them, then the finished plan with its phases" />
-          <figcaption>How much you want to train</figcaption>
-        </figure>
-      </div>
+      <Clip name="plan" alt="A plan’s weeks, each with what it asked for and what was done. A new plan: the hours a week go up and the weeks grow with them. Its phases: base, build and peak" />
     </section>
 
-    <section class="three flip">
+    <section class="two flip">
       <div class="words">
         <h2>Build a workout</h2>
         <p>Steps and repeats, with targets in power, heart rate, pace or cadence. Add a repeat and see how long the session gets.</p>
         <p>Turn on Send to Apple Watch, and your workouts for the next seven days are in its Workout app, with one target for each step.</p>
         <p>Garmin, COROS, Suunto, Wahoo, Amazfit and more get them from intervals.icu, once you connect yours there.</p>
       </div>
-      <div class="pair">
-        <figure>
-          <Clip name="workout" alt="The workout editor: VO2 6×4 gets two more repeats, then one of its steps opens" />
-          <figcaption>What you build</figcaption>
-        </figure>
-        <figure>
-          <img class="phone" src="/cadence/v14/watch.webp" width="880" height="1912" loading="lazy" alt="Apple’s preview of the same workout, ready for a paired Apple Watch: warmup, work, recovery, six repeats and cooldown, each with its watts" />
-          <figcaption>What your Apple Watch gets</figcaption>
-        </figure>
-      </div>
+      <Clip name="workout" alt="Six times four minutes becomes eight. One step’s target in percent of FTP. The same workout on an Apple Watch, step by step" />
     </section>
 
     <section class="log">
-      <div class="two">
-        <div class="words">
-          <h2>Log every set</h2>
-          <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time’s numbers stand beside today’s, the rest timer starts by itself, and a set that beats your record gets a trophy.</p>
-        </div>
-        <Clip name="log" alt="Logging a strength workout: four sets of squats ticked one by one, a trophy for a new best, and the rest timer running" />
-        <figure class="rest">
-          <img src="/cadence/v14/tiles/rest.webp" width="1020" height="441" loading="lazy" alt="Lock Screen: resting 1:12 before set 3 of 4, with minus 15, plus 15 and Skip" />
-          <figcaption>The next set and the timer stay on your Lock Screen.</figcaption>
-        </figure>
+      <div class="words">
+        <h2>Log every set</h2>
+        <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time’s numbers stand beside today’s, the rest timer starts by itself and stays on your Lock Screen, and a set that beats your record gets a trophy.</p>
       </div>
-      <div class="lifting">
-        {lifting.map((screen) => (
-          <figure>
-            <img src={`/cadence/v14/${screen.name}.webp`} width="880" height="1560" loading="lazy" alt={screen.alt} />
-            <figcaption><b>{screen.title}</b>{screen.text}</figcaption>
-          </figure>
-        ))}
+      <div class="duo">
+        <Clip name="strength" alt="Sets of squats ticked one by one, a trophy for the heaviest, the rest timer counting down, then the muscles trained" />
+        <Clip name="one-lift" alt="The squat from 70 to 80 kg over six sessions, with a trophy for each record. Every session of it, similar exercises, and strength widgets" />
       </div>
+      <p class="under">More than 900 exercises, each with how to do it and the muscles it works.</p>
     </section>
 
-    <section class="ride">
-      <div class="two">
-        <div class="words">
-          <h2>Every ride, run and&nbsp;swim</h2>
-          <p>See where you were, how hard it was and what your heart did, anywhere along the way.</p>
-          <p>Power, pace and heart rate have pages of their own, with your zones, your bests and the curve against your last 42 days and all time.</p>
-        </div>
-        <Clip name="ride" alt="The ride on a full screen map: a point follows the route as a finger goes along the power under it" />
+    <section class="two">
+      <div class="words">
+        <h2>Every ride, run and&nbsp;swim</h2>
+        <p>See where you were, how hard it was and what your heart did, anywhere along the way. Then every interval in a table, with the columns you choose.</p>
+        <p>Power, pace and heart rate have pages of their own, with your zones, your bests and the curve against your last 42 days and all time.</p>
       </div>
-      <div class="closer">
-        <figure>
-          <img src="/cadence/v14/breakdown.webp" width="1240" height="1060" loading="lazy" alt="The ride’s eight work intervals in a table: time, speed, distance, heart rate and average watts, coloured by zone" />
-          <figcaption>Interval by interval, in the columns you choose</figcaption>
-        </figure>
-        <figure>
-          <img src="/cadence/v14/power.webp" width="1240" height="1060" loading="lazy" alt="The Power page: 228 watts normalized, 190 average, and the whole trace" />
-          <figcaption>Power for the whole ride</figcaption>
-        </figure>
-      </div>
+      <Clip name="ride" alt="A ride’s route draws itself on the map, and a point follows it with the watts and heart rate there. Then its intervals in a table, and best powers" />
     </section>
 
     <section class="two flip">
@@ -171,7 +115,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <h2>Your form</h2>
         <p>Fitness and Fatigue from six weeks to a year, and Form in intervals.icu’s own zones. Add its projection and you see up to four weeks ahead.</p>
       </div>
-      <Clip name="form" alt="The Form page: a finger goes along six weeks of form, and the page takes the colour of each day’s zone" />
+      <Clip name="form" alt="Fitness 77, fatigue 87 and form −10. Then six weeks of form, day by day, in its zones" />
     </section>
 
     <section class="widgets" id="widgets">
@@ -180,7 +124,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <h2>Make your own widgets</h2>
           <p>A widget in Cadence is a sentence. Tap a word to change it: the sport, what to count, how far back, what to compare it with. The widget redraws with your own numbers.</p>
         </div>
-        <Clip name="widget" alt="The widget editor: distance of my rides this year as bars, then a line, then time instead of distance" />
+        <Clip name="widgets" alt="A widget and its sentence: total distance of my rides this year. The word distance becomes time, bars become a line, and then a board of widgets" />
       </div>
       <div class="words examples-words">
         <h3>Every widget starts as a sentence</h3>
@@ -204,32 +148,16 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       </div>
     </section>
 
-    <section class="three flip">
-      <div class="words">
-        <h2>And on your Home&nbsp;Screen</h2>
-        <p>Nine widgets, from today’s session to the muscles you trained. One of them, Insights, shows a widget you made or a ready-made one. Five of the nine fit the Lock Screen too.</p>
-        <p>They fetch their own numbers from intervals.icu, so you don’t have to open the app.</p>
+    <section class="duo">
+      <div>
+        <Clip name="home" alt="Home Screen widgets: this week, today, the next race and the plan, then fitness, the streak, run distance and muscles" />
+        <h2>On your Home Screen</h2>
+        <p>Nine widgets, from today’s session to the muscles you trained. One of them, Insights, shows a widget you made or a ready-made one. Five of the nine fit the Lock Screen too, and they fetch their own numbers from intervals.icu.</p>
       </div>
-      <div class="pair">
-        <img class="phone" src="/cadence/v14/home/1.webp" width="880" height="1912" loading="lazy" alt="A Home Screen with This week, Today, Next race and Plan" />
-        <img class="phone" src="/cadence/v14/home/2.webp" width="880" height="1912" loading="lazy" alt="A Home Screen with Fitness, Streak, Run distance and, from Insights, Muscles" />
-      </div>
-    </section>
-
-    <section class="three">
-      <div class="words">
-        <h2>Bikes, shoes and&nbsp;parts</h2>
+      <div>
+        <Clip name="gear" alt="A bike and two pairs of shoes with their distance, then the bike’s next service, chain and tyres" />
+        <h2>Bikes, shoes and parts</h2>
         <p>The distance on your bikes and shoes, and how long until the next service. When you replace a chain, the new one takes over its place and its reminders.</p>
-      </div>
-      <div class="pair">
-        <figure>
-          <Clip name="gear" alt="Gear: bikes and shoes with their distance. One bike opens with its next service and its parts" />
-          <figcaption>Bikes and shoes</figcaption>
-        </figure>
-        <figure>
-          <img class="phone" src="/cadence/v14/screens/bike.webp" width="880" height="1912" loading="lazy" alt="Canyon Endurace CF 7: 676 km, its next service and its parts" />
-          <figcaption>One bike and its parts</figcaption>
-        </figure>
       </div>
     </section>
 
@@ -357,7 +285,9 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   .store:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 3px;
-  }  /* The top stands still: what it is, where to get it, and three screens at a size you can read. */
+  }
+
+  /* The top: what it is, where to get it, and the app. */
   .hero {
     padding-top: clamp(116px, 11vw, 176px);
   }
@@ -382,90 +312,55 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     max-width: 24em;
     margin-bottom: 1.3em;
   }
-  .hero-phones {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
-    gap: clamp(28px, 5vw, 84px);
-    margin-top: clamp(44px, 4.4vw, 68px);
-    align-items: start;
+  .hero > :global(.motion) {
+    margin-top: clamp(36px, 4.4vw, 68px);
   }
-  .cadence .hero-phones :global(.phone) {
-    width: min(100%, 420px);
-  }
-  .hero-phones > :global(video) {
-    grid-area: 1 / 2;
-  }
-  .cadence .hero-phones :global([data-side]) {
-    grid-row: 1;
-    margin-top: clamp(40px, 5vw, 84px);
-  }
-  .hero-phones [data-side="ride"] {
-    grid-column: 1;
-  }
-  .hero-phones [data-side="insights"] {
-    grid-column: 3;
+  .hero > :global([data-clip="hero-tall"]) {
+    display: none;
   }
 
-  /* Words beside a phone, or beside two of them. */
-  .two,
-  .three {
+  /* Words beside a stage, on either side in turn. */
+  .two {
     display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(32px, 6vw, 110px);
     align-items: center;
     padding-top: var(--space);
   }
-  .two {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
   .two.flip {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  .three {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
-    column-gap: clamp(28px, 4.4vw, 72px);
-  }
-  .three.flip {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 5fr);
-  }
-  .two.shown {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
   .flip > .words {
     order: 1;
   }
-  .pair {
-    display: contents;
-  }
   .words p {
     max-width: 28em;
     margin-top: 1.1em;
   }
-  .pair figcaption {
-    margin-top: 1.4em;
-    text-align: center;
-    font-size: 17px;
-    letter-spacing: -0.012em;
-    color: var(--quiet);
+  /* Two of them side by side. */
+  .duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
   }
-  /* The one phone. */
-  .cadence :global(.phone) {
-    display: block;
-    justify-self: center;
-    margin-inline: auto;
-    width: min(100%, 372px);
-    height: auto;
-    aspect-ratio: 440 / 956;
-    object-fit: cover;
-    border-radius: 14.4% / 6.63%;
-    background: #000;
-    box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px rgb(255 255 255 / 0.16);
+  section.duo {
+    column-gap: clamp(28px, 4.4vw, 72px);
+    padding-top: var(--space);
+  }
+  section.duo h2 {
+    margin-top: 0.9em;
+    font-size: clamp(30px, 3.1vw, 44px);
+    line-height: 1.04;
+  }
+  section.duo p {
+    max-width: 30em;
+    margin-top: 0.8em;
   }
   /* The app's own cards, large and moving, to show one idea: a black stage without a phone. */
   .cadence :global(.motion) {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 5;
     object-fit: cover;
     border-radius: clamp(24px, 2.8vw, 40px);
     background: #000;
@@ -473,15 +368,6 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   /* A phone set to save power doesn't start films: the picture stands there without a play button. */
   .cadence :global(video::-webkit-media-controls-start-playback-button) {
     display: none;
-  }
-
-  /* A phone beside its words stands at the page's edge, where the pairs do. */
-  .cadence .two > :global(.phone) {
-    justify-self: end;
-    margin-inline: 0;
-  }
-  .cadence .two.flip > :global(.phone) {
-    justify-self: start;
   }
 
   /* Strength. In the light theme it is the page's one dark room, as the app is. */
@@ -498,88 +384,32 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     padding-bottom: 0;
     background: none;
   }
-  .log > .two {
-    row-gap: clamp(32px, 3.4vw, 52px);
+  .log {
+    padding-top: var(--space);
   }
-  .log .words {
-    align-self: end;
-  }
-  .log .two > :global(.phone) {
-    grid-area: 1 / 2 / span 2;
-  }
-  .rest {
-    max-width: 400px;
-    align-self: start;
-  }
-  .rest img {
-    width: 100%;
-    height: auto;
-    border-radius: 7.4% / 17%;
-  }
-  .rest figcaption {
-    text-wrap: balance;
-    margin-top: 0.9em;
-    font-size: 17px;
-    letter-spacing: -0.012em;
-    color: var(--quiet);
-  }
-  .lifting {
-    grid-column: 1 / -1;
+  .log > .words {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(20px, 3.4vw, 64px);
-    margin-top: var(--space);
-  }
-  .lifting img {
-    width: 100%;
-    height: auto;
-    border-radius: 11% 11% 0 0 / 6.2% 6.2% 0 0;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-bottom: 0;
-    mask-image: linear-gradient(#000 82%, transparent);
-  }
-  .lifting figcaption {
-    margin-top: 0.6em;
-    font-size: var(--body);
-    line-height: 1.42;
-    letter-spacing: -0.012em;
-    color: rgb(255 255 255 / 0.7);
-  }
-  .lifting b {
-    display: block;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: #fff;
-  }
-  /* A ride: the map to drag, then two of its pictures at a size you can read. */
-  .closer {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(20px, 2.4vw, 36px);
-    margin-top: clamp(64px, 7vw, 112px);
+    align-items: end;
   }
-  .closer img {
-    width: 100%;
-    height: auto;
-    border-radius: clamp(20px, 2.2vw, 32px);
-    background: #000;
+  .log > .words p {
+    margin-top: 0;
   }
-  :global(html.dark) .closer img {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.11);
+  .log > .duo {
+    margin-top: clamp(36px, 4.4vw, 68px);
   }
-  .closer figcaption {
-    margin-top: 1em;
-    font-size: 17px;
-    letter-spacing: -0.012em;
-    color: var(--quiet);
+  /* On black a stage has no edge to see: what comes and goes fades there instead of being cut. */
+  :global(html:not(.dark)) .log > .duo :global(.motion) {
+    border-radius: 0;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .under {
+    margin-top: clamp(24px, 2.4vw, 36px);
   }
 
   /* Widgets: one to change, then a board of examples. */
-  .ride > .two,
   .widgets > .two {
-    padding-inline: 0;
-  }
-  .log > .two {
     padding-inline: 0;
   }
   .examples-words {
@@ -752,16 +582,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   }
 
-  /* Two phones and their words: the words get a row of their own before the phones get small. */
   @media (max-width: 1080px) {
-    .three,
-    .three.flip {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .three .words {
-      grid-column: 1 / -1;
-      order: 0;
-    }
     .all-groups {
       columns: 2;
     }
@@ -769,9 +590,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   @media (max-width: 760px) {
     .two,
     .two.flip,
-    .two.shown,
-    .three,
-    .three.flip,
+    .duo,
+    .log > .words,
     .stays,
     .last,
     .end {
@@ -787,100 +607,25 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       max-width: none;
       text-wrap: wrap;
     }
-    .two,
-    .three {
-      row-gap: 44px;
+    .two {
+      row-gap: 36px;
     }
-    /* The three screens in one row, to swipe. Today, the middle one on a desk, comes first. */
+    section.duo {
+      row-gap: 72px;
+    }
+    /* A phone gets the hero's tall one, a column of cards at a size you can read. */
+    .hero > :global([data-clip="hero"]) {
+      display: none;
+    }
+    .hero > :global([data-clip="hero-tall"]) {
+      display: block;
+    }
     .hero {
       padding-top: 104px;
     }
     .hero-words {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 1.2em;
-    }
-    .hero-phones {
-      grid-template-columns: 80vw 72vw 72vw;
-      gap: 26px;
-      margin-inline: calc(-1 * var(--edge));
-      padding: 8px calc(var(--edge) + 6px) 12px;
-      margin-top: 32px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: calc(var(--edge) + 6px);
-      scrollbar-width: none;
-    }
-    .hero-phones > :global(*) {
-      scroll-snap-align: start;
-    }
-    .hero-phones > :global(video) {
-      grid-area: 1 / 1;
-    }
-    .hero-phones [data-side="ride"] {
-      grid-column: 2;
-    }
-    .hero-phones [data-side="insights"] {
-      grid-column: 3;
-    }
-    .cadence .hero-phones :global([data-side]) {
-      margin-top: 0;
-    }
-    .cadence :global(.phone) {
-      width: min(88%, 350px);
-    }
-    .cadence .two > :global(.phone),
-    .cadence .two.flip > :global(.phone) {
-      grid-area: auto;
-      justify-self: center;
-    }
-    .log > .two {
-      row-gap: 44px;
-    }
-    .cadence .hero-phones :global(.phone) {
-      width: 100%;
-    }
-    /* Phones that belong together are swiped. */
-    .pair {
-      display: grid;
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: 78vw;
-      gap: 26px;
-      align-items: start;
-      margin-inline: calc(-1 * var(--edge));
-      padding: 8px calc(var(--edge) + 6px) 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: calc(var(--edge) + 6px);
-      scrollbar-width: none;
-    }
-    .pair > :global(*) {
-      width: 100%;
-      scroll-snap-align: start;
-    }
-    .cadence .pair :global(.phone) {
-      width: 100%;
-    }
-    .three.flip .pair {
-      order: 1;
-    }
-    .closer {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
-    }
-    /* Side by side on a phone too: swiped, one and a bit at a time. */
-    .lifting {
-      grid-template-columns: repeat(3, 72vw);
-      gap: 20px;
-      margin-inline: calc(-1 * var(--edge));
-      padding-inline: var(--edge);
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--edge);
-      scrollbar-width: none;
-    }
-    .lifting figure {
-      scroll-snap-align: start;
     }
     .all-groups {
       columns: 1;
@@ -970,29 +715,10 @@ const examples: { name: string; wide?: true; text: string }[][] = [
 
   // ---- The app, playing ----
 
-  /** Clips play while they are on screen. Phones that stand together take turns, so one thing moves at a time. */
+  /** The stages move while they are on screen, and stand on their first picture for a reader who asked for less motion. */
   function films(page: HTMLElement) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clips = [...page.querySelectorAll<HTMLVideoElement>("[data-clip]")];
-    const seen = new Set<HTMLVideoElement>();
-    const groups = new Map<Element, HTMLVideoElement[]>();
-    const together = (clip: HTMLVideoElement) => clip.closest(".pair") ?? clip;
-    clips.forEach((clip) => groups.set(together(clip), [...(groups.get(together(clip)) ?? []), clip]));
-
-    const play = (clip: HTMLVideoElement) => {
-      if (!clip.src) clip.src = clip.dataset.src!;
-      clip.play().catch(() => {});
-    };
-    /** The one whose turn it is goes on; when it can't be seen, the next that can. */
-    const turn = (group: HTMLVideoElement[], after?: HTMLVideoElement) => {
-      const from = after ? group.indexOf(after) + 1 : 0;
-      const order = [...group.slice(from), ...group.slice(0, from)].filter((clip) => seen.has(clip));
-      const running = group.find((clip) => !clip.paused && !clip.ended && seen.has(clip));
-      if (running) return;
-      const next = after ? order[0] : (order.find((clip) => clip.currentTime > 0 && !clip.ended) ?? order[0]);
-      if (next) play(next);
-    };
-
     const near = new IntersectionObserver(
       (entries) =>
         entries.forEach(({ target, isIntersecting }) => {
@@ -1008,24 +734,18 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       { rootMargin: "900px 200px" },
     );
     const onScreen = new IntersectionObserver(
-      (entries) => {
+      (entries) =>
         entries.forEach(({ target, intersectionRatio }) => {
           const clip = target as HTMLVideoElement;
-          if (intersectionRatio >= 0.45) seen.add(clip);
-          else {
-            seen.delete(clip);
-            clip.pause();
-          }
-        });
-        new Set(entries.map(({ target }) => groups.get(together(target as HTMLVideoElement))!)).forEach((group) => turn(group));
-      },
-      { threshold: [0, 0.45] },
+          if (intersectionRatio < 0.35) return clip.pause();
+          clip.src ||= clip.dataset.src!;
+          clip.play().catch(() => {});
+        }),
+      { threshold: [0, 0.35] },
     );
     clips.forEach((clip) => {
       near.observe(clip);
-      if (still) return;
-      onScreen.observe(clip);
-      clip.addEventListener("ended", () => turn(groups.get(together(clip))!, clip));
+      if (!still) onScreen.observe(clip);
     });
 
     const board = page.querySelector<HTMLElement>(".examples")!;
