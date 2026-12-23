@@ -1,166 +1,834 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
+import Clip from "@components/cadence/Clip.astro";
+import { features } from "../../data/cadence-features";
 
-// Each feature: its words and its clip (public/cadence/clips/<clip>.mp4 and .jpg).
-// The clips are made in the cadence-video repo from the app on a test account.
-const features = [
-  {
-    clip: "today",
-    title: "Today, on one screen",
-    text: "Your Fitness, Fatigue and Form, today's sessions with their steps, and your week day by day with the phase of your plan.",
-    where: "The Today tab",
-    label: "Today's form gauge, sessions and week lifting out of the screen one by one",
-  },
-  {
-    clip: "calendar",
-    title: "Your week, day by day",
-    text: "Drag a session to another day, add a workout or a note, and mark days when you're sick or away. The sessions those days miss wait for you to move them.",
-    where: "Today › This week",
-    label: "A session dragged to Friday, a sick entry turning two days' sessions into missed ones, and a note added from the Add menu",
-  },
-  {
-    clip: "builder",
-    title: "Build a workout",
-    text: "Add steps and repeats, and set each one's length and target in power, heart rate or pace. Save, and the workout's steps are ready for your calendar and your watch.",
-    where: "Profile › Library › a workout › Edit",
-    label: "The repeat in a sweet spot workout goes from 3 to 5, and two intervals grow into its steps chart",
-  },
-  {
-    clip: "plan",
-    title: "Your plan, phase by phase",
-    text: "Your intervals.icu training plan, every week of it: the target, what you did, and your races. Touch a week to see how it went, and open each phase from base to taper.",
-    where: "Today › This week › the phase",
-    label: "From Today's phase chip into the plan: every week's bars, a touch on four weeks, on to race day, and the four phases",
-  },
-  {
-    clip: "streak",
-    title: "Weeks in a row",
-    text: "How many weeks in a row you've trained, and every day of the last months on one grid, deeper orange the more sessions it held.",
-    where: "Today › the flame",
-    label: "The streak sheet opening on a 24-week streak, then a wave across its training days as they count to 150",
-  },
-  {
-    clip: "insights",
-    title: "Your board, your way",
-    text: "Each sport's weeks, your streak, your plan and your bests, on one board. Move any card where you want it and make it bigger or smaller.",
-    where: "Insights",
-    label: "The Insights board, its Streak card moved and then resized",
-  },
-  {
-    clip: "widgets",
-    title: "On your Home Screen",
-    text: "Today, your streak, your next race and your totals for each sport, as widgets in every size, and on your Lock Screen.",
-    where: "Your Home Screen › Edit › Add Widget › Cadence",
-    label: "Cadence widgets added to a Home Screen, a page of other sizes and sports, then the Lock Screen",
-  },
-  {
-    clip: "activity",
-    title: "Activity in detail",
-    text: "Every interval and kilometre broken down, how hard it really was, and a page for your power: its curve and your best efforts against the last six weeks and all time.",
-    where: "Activities › an activity",
-    label: "A ride page, its breakdown by interval, its intensity, then the Power page with its curve and best efforts",
-  },
-  {
-    clip: "explore",
-    title: "Plans from other athletes",
-    text: "Browse public plans on intervals.icu by sport, weeks and hours, and add the ones you like to your library.",
-    where: "Profile › Library › Explore",
-    label: "Searching public plans, opening a 70.3 plan and adding it to the library",
-  },
-  {
-    clip: "watch",
-    title: "On your wrist",
-    text: "The week's planned workouts go to the Workout app on your Apple Watch by themselves, steps and targets included, ready to start.",
-    where: "Profile › Settings › Send to Apple Watch",
-    label: "A planned workout, then the same workout and its steps on Apple Watch",
-  },
-];
+// Everything that moves here is cut out of the app itself, running on a sample athlete’s training on intervals.icu.
+const STORE = "https://apps.apple.com/app/id6811872692";
 
-const details = [
-  { still: "zones", title: "Zones", text: "Heart rate, power and pace zones as set in intervals.icu." },
-  { still: "gear", title: "Gear", text: "Distance on every bike and pair of shoes, and when to replace them." },
-  { still: "bests", title: "Best efforts", text: "Your best power and pace, this ride against the last six weeks and all time." },
-  { still: "targets", title: "Weekly targets", text: "Each sport's hours and distance against this week's targets." },
+// Widgets from the app’s own gallery, each with the sentence that makes it.
+const examples: { name: string; wide?: true; text: string }[][] = [
+  [
+    { name: "0-04", wide: true, text: "Total time of my activities last 4 weeks, per sport" },
+    { name: "0-10", text: "Fastest 5 km run last 90 days" },
+    { name: "0-23", text: "Count my runs over 10 km this year, by month" },
+    { name: "0-13", wide: true, text: "Latest critical speed for running last 90 days, by week" },
+    { name: "0-32", text: "Highest climbing in one ride this year" },
+    { name: "0-07", wide: true, text: "Best efforts of my rides last 90 days" },
+    { name: "0-34", wide: true, text: "Latest FTP for riding last 12 months, by month" },
+    { name: "0-02", text: "Total distance of my swims this month, by week" },
+  ],
+  [
+    { name: "0-16", text: "Longest time in HR zone 4 in one run this year" },
+    { name: "0-25", wide: true, text: "Average pace of my runs under 153 bpm last 12 months, by month" },
+    { name: "0-01", text: "Total time of my runs this week, goal weekly target" },
+    { name: "8-01", wide: true, text: "Records of my strength sessions last 90 days" },
+    { name: "0-18", wide: true, text: "Total time of my runs last 4 weeks, per HR zone" },
+    { name: "0-22", text: "Average pace of my last run, against the 5 runs before" },
+    { name: "0-09", wide: true, text: "Best effort curve of my runs last 90 days" },
+    { name: "1-00", text: "Total distance of my walks this year, by month" },
+  ],
 ];
 ---
 
-<PageLayout title="Cadence" description="Cadence is an iPhone app for your intervals.icu training: today's workout, your week, your plan and your form, every number straight from intervals.icu.">
-  <Container>
-    <article class="space-y-16">
-      <div class="space-y-3">
-        <h1 class="animate font-semibold text-black dark:text-white text-2xl not-prose">Cadence</h1>
-        <p class="animate">An iPhone app for your <a href="https://intervals.icu">intervals.icu</a> training: today's workout, your week, your plan and your form. Every number comes straight from your intervals.icu account; there is no Cadence account and no server in between.</p>
-        <p class="animate font-sans text-sm"><a href="https://apps.apple.com/app/id6811872692">Download on the App Store</a> · For iPhone, with an intervals.icu account</p>
-      </div>
-
-      {features.map((feature, index) => (
-        <section class="animate space-y-3" id={feature.clip}>
-          <h2 class="font-semibold text-black dark:text-white">{feature.title}</h2>
-          <p>{feature.text}</p>
-          <p class="font-sans text-sm opacity-75">{feature.where}</p>
-          <div class="not-prose mx-auto mt-4 w-full max-w-[520px] aspect-[4/5] overflow-hidden rounded-2xl bg-black">
-            <video
-              class="block size-full"
-              src={`/cadence/clips/${feature.clip}.mp4`}
-              poster={`/cadence/clips/${feature.clip}.jpg`}
-              autoplay
-              muted
-              loop
-              playsinline
-              preload={index < 2 ? "auto" : "none"}
-              aria-label={feature.label}
-            ></video>
-          </div>
-        </section>
-      ))}
-
-      <section class="animate space-y-3">
-        <h2 class="font-semibold text-black dark:text-white">And the details</h2>
-        <div class="not-prose grid grid-cols-2 gap-5">
-          {details.map((detail) => (
-            <div class="space-y-1.5">
-              <img
-                class="block w-full aspect-[402/874] rounded-xl bg-stone-200 dark:bg-stone-800"
-                src={`/cadence/stills/${detail.still}.jpg`}
-                alt={`Cadence: ${detail.title.toLowerCase()}`}
-                loading="lazy"
-              />
-              <h3 class="pt-1.5 font-semibold text-black dark:text-white">{detail.title}</h3>
-              <p class="font-serif text-sm leading-relaxed">{detail.text}</p>
-            </div>
-          ))}
+<PageLayout
+  wide
+  title="Cadence for intervals.icu"
+  description="Cadence is an iPhone and iPad app for your intervals.icu training: your day, your week, your plan and your strength."
+>
+  <div class="cadence">
+    <section class="hero">
+      <div class="hero-words">
+        <div>
+          <img class="icon" src="/cadence/icon.png" width="256" height="256" alt="" />
+          <h1>Cadence for intervals.icu</h1>
         </div>
-      </section>
+        <div>
+          <p>Your day, your week, your plan and your strength, on iPhone and iPad.</p>
+          <a class="store" href={STORE}>Download on the App Store</a>
+        </div>
+      </div>
+      <Clip name="hero" first width={2400} height={1200} alt="A wall of cards from Cadence, one group at a time up close: the week with fitness and the plan, a workout and the same one on an Apple Watch, a ride on the map, sets of squats, heart rate and power, and a widget changed by a word. Then the whole wall" />
+      <Clip name="hero-tall" first alt="Cards from Cadence, one group at a time: the week and fitness, a workout, a ride on the map, sets of squats, heart rate, and a widget changed by a word. Then all of them together" />
+    </section>
 
-      <section class="animate space-y-3">
-        <h2 class="font-semibold text-black dark:text-white">Support</h2>
-        <p>Found a bug or have an idea? Email <a href="mailto:cadence@wavio.co?subject=Cadence%20feedback">cadence@wavio.co</a>, or use Send feedback in the app's Profile tab, which fills in your app and iOS version for you. For a bug, say what you did, what you expected and what happened; a screenshot helps.</p>
-        <p class="font-sans text-sm opacity-75">Cadence needs an intervals.icu account. It is an independent app, not made by intervals.icu.</p>
-      </section>
+    <section class="two">
+      <div class="words">
+        <h2>What’s left this&nbsp;week</h2>
+        <p>Today starts with your form and the day’s sessions. Further down is the week: what you did, what is planned, and how much is left in each sport.</p>
+        <p>Set a weekly target in hours, distance or load. A week with training in it keeps your streak.</p>
+      </div>
+      <Clip name="today" alt="The week so far, day by day. Time left in ride, run and swim. 17 days to the next race. A streak of 24 weeks" />
+    </section>
 
-      <section class="animate space-y-3">
-        <h2 class="font-semibold text-black dark:text-white">Legal</h2>
-        <ul class="list-disc pl-5 space-y-1">
-          <li><a href="/cadence/privacy/">Privacy policy</a></li>
-          <li><a href="/cadence/terms/">Terms of use</a></li>
-        </ul>
-      </section>
-    </article>
-  </Container>
+    <section class="two flip">
+      <div class="words">
+        <h2>Move your week</h2>
+        <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
+        <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
+      </div>
+      <Clip name="week" alt="Today’s run is carried to tomorrow. Sick for two days: the missed run goes to Saturday. Away for the weekend: a holiday from Friday to Sunday, with the long run still on Sunday" />
+    </section>
+
+    <section class="two">
+      <div class="words">
+        <h2>Plan to race&nbsp;day</h2>
+        <p>What each week asked for, what you did, and how far it is to the race.</p>
+        <p>No plan yet? Pick your race, your sports and how much you train in a week. Cadence lays out the phases and weekly targets and puts them on your intervals.icu calendar. It sets how much to train each week, not which workouts.</p>
+      </div>
+      <Clip name="plan" alt="A plan’s weeks, each with what it asked for and what was done. A new plan: the hours a week go up and the weeks grow with them. Its phases: base, build and peak" />
+    </section>
+
+    <section class="two flip">
+      <div class="words">
+        <h2>Build a workout</h2>
+        <p>Steps and repeats, with targets in power, heart rate, pace or cadence. Add a repeat and see how long the session gets.</p>
+        <p>Turn on Send to Apple Watch, and your workouts for the next seven days are in its Workout app, with one target for each step.</p>
+        <p>Garmin, COROS, Suunto, Wahoo, Amazfit and more get them from intervals.icu, once you connect yours there.</p>
+      </div>
+      <Clip name="workout" alt="Six times four minutes becomes eight. One step’s target in percent of FTP. The same workout on an Apple Watch, step by step" />
+    </section>
+
+    <section class="log">
+      <div class="words">
+        <h2>Log every set</h2>
+        <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time’s numbers stand beside today’s, the rest timer starts by itself and stays on your Lock Screen, and a set that beats your record gets a trophy.</p>
+      </div>
+      <div class="duo">
+        <Clip name="strength" alt="Sets of squats ticked one by one, a trophy for the heaviest, the rest timer counting down, then the muscles trained" />
+        <Clip name="one-lift" alt="The squat from 70 to 80 kg over six sessions, with a trophy for each record. Every session of it, similar exercises, and strength widgets" />
+      </div>
+      <p class="under">More than 900 exercises, each with how to do it and the muscles it works.</p>
+    </section>
+
+    <section class="two">
+      <div class="words">
+        <h2>Explore every&nbsp;session</h2>
+        <p>Pick what to see along the route: heart rate in its zones, speed, power, cadence or elevation. If your watch records how you run, ground contact and step length are there too.</p>
+        <p>Slide along the line and a dot follows on the map, with the time, the kilometre and the reading there. Tap an interval, and you see the stretch of road it was.</p>
+      </div>
+      <Clip name="ride" alt="A ride’s route in its heart rate zones. Speed, then power, then elevation run along it while their lines draw below. A finger slides along the heart rate and the map follows closely. Then intervals are picked in a table, and each one lights up on the route" />
+    </section>
+
+    <section class="pages">
+      <div class="words">
+        <h2>Heart rate, power and&nbsp;pace</h2>
+        <p>Each has a page of its own. Tap the number on a session to open it.</p>
+      </div>
+      <div class="trio">
+        <div>
+          <Clip name="heart" alt="A run’s heart rate from start to end, with its max, recovery and TRIMP. Its zones fill, then the time at each heart rate, then the heart rate curve against the last 42 days and all time" />
+          <p>How long you were in each zone and at each heart rate, and the highest you held for a minute or for ten, next to your last 42 days and all time.</p>
+        </div>
+        <div>
+          <Clip name="power" alt="A ride’s power, interval by interval, with variability, efficiency, intensity and work. Its zones fill, then the time at each power, then the power curve and best efforts" />
+          <p>Normalized power, variability, intensity and work. Your FTP, eFTP and W′ on that day, and what your heart did for the same watts early and late in the ride.</p>
+        </div>
+        <div>
+          <Clip name="pace" alt="A run’s pace, then its grade adjusted pace. Its zones fill, then the time at each pace, then the pace curve and best times from 400 m to 10 km" />
+          <p>Switch to GAP to see your pace without the hills. Your best times in the run, from 400 m to 10 km, stand beside your best ever.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="two flip">
+      <div class="words">
+        <h2>Your form</h2>
+        <p>Follow your fitness as it builds, over six weeks or a whole year, with fatigue beside it.</p>
+        <p>Form is the difference between the two. See which of intervals.icu’s zones you are in today, how many days you spent in each, and where your planned training takes you over the next four weeks.</p>
+      </div>
+      <Clip name="form" alt="Fitness 77, fatigue 87 and form −10. Fitness builds from 61 to 78 over six weeks, with fatigue above it. Then form through its zones, and how many days were in each" />
+    </section>
+
+    <section class="widgets" id="widgets">
+      <div class="two">
+        <div class="words">
+          <h2>Make your own widgets</h2>
+          <p>A widget in Cadence is a sentence. Tap a word to change it: the sport, what to count, how far back, what to compare it with. The widget redraws with your own numbers.</p>
+        </div>
+        <Clip name="widgets" alt="A widget and its sentence: total distance of my rides this year. A word is tapped, others fan out, and the new one flies in: time, then swims, then the fastest 5 km. The widget turns over each time, and then there is a board of them" />
+      </div>
+      <div class="words examples-words">
+        <h3>Or start from a ready-made one</h3>
+        <p>These come with the app, and you see the ones that fit your training. Change a word and it is yours.</p>
+      </div>
+      <div class="examples">
+        {examples.map((row) => (
+          <div class="drift">
+            {[false, true].map((again) => (
+              <div class="examples-row" aria-hidden={again ? "true" : undefined}>
+                {row.map((tile) => (
+                  <figure class:list={{ wide: tile.wide }}>
+                    <img src={`/cadence/v14/w/${tile.name}.webp`} width={tile.wide ? 800 : 388} height="388" loading="lazy" alt="" />
+                    <figcaption>{tile.text}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="duo">
+      <div>
+        <Clip name="home" alt="Home Screen widgets: this week, today, the next race and the plan, then fitness, the streak, run distance and muscles" />
+        <h2>On your Home Screen</h2>
+        <p>Nine widgets, from today’s session to the muscles you trained. One of them, Insights, shows a widget you made or a ready-made one. Five of the nine fit the Lock Screen too, and they fetch their own numbers from intervals.icu.</p>
+      </div>
+      <div>
+        <Clip name="gear" alt="A bike and two pairs of shoes with their distance, then the bike’s next service, chain and tyres" />
+        <h2>Bikes, shoes and parts</h2>
+        <p>The distance on your bikes and shoes, and how long until the next service. When you replace a chain, the new one takes over its place and its reminders.</p>
+      </div>
+    </section>
+
+    <section class="all">
+      <h2>What Cadence does</h2>
+      <div class="all-groups">
+        {features.map((group) => (
+          <details open>
+            <summary><h3>{group.name}</h3></summary>
+            <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+          </details>
+        ))}
+      </div>
+      <script is:inline>
+        if (matchMedia("(max-width: 760px)").matches) document.querySelectorAll(".all details").forEach((group) => group.removeAttribute("open"));
+      </script>
+    </section>
+
+    <section class="stays">
+      <h2>Your training stays in intervals.icu</h2>
+      <div>
+        <p>There is no Cadence account. Your training goes only between your device and intervals.icu. Change a workout in the app and it changes there. Change it there and it changes here.</p>
+        <p>You need an intervals.icu account, and a free one is enough. Cadence is an independent app, not made by intervals.icu.</p>
+      </div>
+    </section>
+
+    <section class="last">
+      <div>
+        <img class="icon" src="/cadence/icon.png" width="256" height="256" loading="lazy" alt="" />
+        <h2>Cadence for intervals.icu</h2>
+      </div>
+      <div>
+        <p>Free, for iPhone, iPhone Duo and iPad, with iOS&nbsp;26 or iPadOS&nbsp;26, or later.</p>
+        <a class="store" href={STORE}>Download on the App Store</a>
+      </div>
+    </section>
+
+    <section class="end">
+      <div>
+        <h3>Support</h3>
+        <p>Found a bug or have an idea? Email <a href="mailto:cadence@wavio.co?subject=Cadence%20feedback">cadence@wavio.co</a>, or use Send feedback in the app’s Profile tab. It fills in your app and iOS version and attaches the week’s log, which you can remove before sending.</p>
+      </div>
+      <div>
+        <h3>Privacy</h3>
+        <p>Cadence sends anonymous usage and error reports, never your training. One switch in Settings turns them off.</p>
+      </div>
+      <div>
+        <h3>Legal</h3>
+        <p><a href="/cadence/privacy/">Privacy policy</a><br /><a href="/cadence/terms/">Terms of use</a></p>
+      </div>
+    </section>
+  </div>
 </PageLayout>
 
-<script>
-  // Clips further down load when they come near, so the page starts light.
-  const videos = document.querySelectorAll<HTMLVideoElement>("article video[preload='none']");
-  const near = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const video = entry.target as HTMLVideoElement;
-      video.preload = "auto";
-      video.play().catch(() => {});
-      near.unobserve(video);
+<style>
+  /* The studio's paper and ink, and the app's own colours on it. Everything stands on one width, in the
+     same few sizes, and nothing takes over the scroll. Strength is the one dark room. */
+  .cadence {
+    --focus: #0088ff;
+    --edge: max(clamp(20px, 4.4vw, 72px), (100vw - 1240px) / 2);
+    --huge: clamp(40px, 5.2vw, 76px);
+    --large: clamp(36px, 4.2vw, 60px);
+    --body: clamp(17px, 1.35vw, 20px);
+    --space: clamp(88px, 11vw, 176px);
+    --soft: color-mix(in srgb, var(--ink) 8%, transparent);
+    --line: color-mix(in srgb, var(--ink) 14%, transparent);
+    --settle: cubic-bezier(0.16, 1, 0.3, 1);
+    --ink: #0c0a09;
+    --paper: #f5f5f4;
+    --quiet: rgb(12 10 9 / 0.62);
+    color: var(--ink);
+    background: var(--paper);
+    font-family: Inter, system-ui, sans-serif;
+    overflow-x: clip;
+  }
+  :global(html.dark) .cadence {
+    --ink: #fafaf9;
+    --paper: #1c1917;
+    --quiet: rgb(250 250 249 / 0.66);
+  }
+  section {
+    padding-inline: var(--edge);
+  }
+  h1,
+  h2 {
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--huge);
+    text-wrap: wrap;
+  }
+  h2 {
+    font-size: var(--large);
+  }
+  p {
+    font-size: var(--body);
+    line-height: 1.42;
+    letter-spacing: -0.012em;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+  .store {
+    display: inline-block;
+    padding: 0.8em 1.35em;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: transform 0.4s var(--settle);
+  }
+  @media (hover: hover) {
+    .store:hover {
+      transform: scale(1.02);
     }
-  }, { rootMargin: "400px 0px" });
-  videos.forEach((video) => near.observe(video));
+  }
+  .store:active {
+    transform: scale(0.97);
+    transition-duration: 0.12s;
+  }
+  .store:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* The top: what it is, where to get it, and the app. */
+  .hero {
+    padding-top: clamp(116px, 11vw, 176px);
+  }
+  .hero-words {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: end;
+  }
+  .icon {
+    width: clamp(64px, 5.6vw, 84px);
+    height: auto;
+    margin-bottom: clamp(20px, 2vw, 30px);
+    border-radius: 23%;
+  }
+  .hero h1,
+  .last h2 {
+    max-width: 7em;
+    font-size: var(--huge);
+  }
+  .hero p {
+    max-width: 24em;
+    margin-bottom: 1.3em;
+  }
+  .hero > :global(.motion) {
+    margin-top: clamp(36px, 4.4vw, 68px);
+  }
+  .hero > :global(.motion[data-clip="hero-tall"]) {
+    display: none;
+  }
+
+  /* Words beside a stage, on either side in turn. */
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 6vw, 110px);
+    align-items: center;
+    padding-top: var(--space);
+  }
+  .two.flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .flip > .words {
+    order: 1;
+  }
+  .words p {
+    max-width: 28em;
+    margin-top: 1.1em;
+  }
+  /* Two of them side by side. */
+  .duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+  }
+  /* The pages behind a session's numbers, three side by side and in step. */
+  .pages {
+    padding-top: var(--space);
+  }
+  .pages > .words {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: end;
+  }
+  .pages h2 {
+    max-width: 8.6em;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+    margin-top: clamp(36px, 4.4vw, 68px);
+  }
+  .trio p {
+    margin-top: 1.1em;
+    font-size: 17px;
+  }
+  section.duo {
+    column-gap: clamp(28px, 4.4vw, 72px);
+    padding-top: var(--space);
+  }
+  section.duo h2 {
+    margin-top: 0.9em;
+    font-size: clamp(30px, 3.1vw, 44px);
+    line-height: 1.04;
+  }
+  section.duo p {
+    max-width: 30em;
+    margin-top: 0.8em;
+  }
+  /* The app's own cards, large and moving, to show one idea: a black stage without a phone. */
+  .cadence :global(.motion) {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: clamp(24px, 2.8vw, 40px);
+    background: #000;
+  }
+  /* A phone set to save power doesn't start films: the picture stands there without a play button. */
+  .cadence :global(video::-webkit-media-controls-start-playback-button) {
+    display: none;
+  }
+
+  /* Strength. In the light theme it is the page's one dark room, as the app is. */
+  .log {
+    margin-top: var(--space);
+    padding-bottom: var(--space);
+    background: #000;
+    color: #fff;
+    --ink: #fafaf9;
+    --quiet: rgb(255 255 255 / 0.7);
+  }
+  :global(html.dark) .log {
+    margin-top: 0;
+    padding-bottom: 0;
+    background: none;
+  }
+  .log {
+    padding-top: var(--space);
+  }
+  .log > .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(20px, 2.4vw, 36px);
+    align-items: end;
+  }
+  .log > .words p {
+    margin-top: 0;
+  }
+  .log > .duo {
+    margin-top: clamp(36px, 4.4vw, 68px);
+  }
+  /* On black a stage has no edge to see: what comes and goes fades there instead of being cut. */
+  :global(html:not(.dark)) .log > .duo :global(.motion) {
+    border-radius: 0;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .under {
+    margin-top: clamp(24px, 2.4vw, 36px);
+  }
+
+  /* Widgets: one to change, then a board of examples. */
+  .widgets > .two {
+    padding-inline: 0;
+  }
+  .examples-words {
+    margin-top: clamp(72px, 8vw, 128px);
+  }
+  .examples-words h3 {
+    font-size: clamp(27px, 3.3vw, 48px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+  /* Two rows that drift past each other, each one twice so that it has no end. */
+  .examples {
+    --tile: clamp(156px, 13.4vw, 200px);
+    --gap: clamp(12px, 1.4vw, 20px);
+    display: grid;
+    gap: clamp(28px, 2.8vw, 40px);
+    margin: clamp(36px, 4vw, 60px) calc(-1 * var(--edge)) 0;
+    overflow: clip;
+  }
+  .drift {
+    display: flex;
+    width: max-content;
+    animation: drift 80s linear infinite;
+    animation-play-state: paused;
+  }
+  .drift:nth-child(2) {
+    animation-direction: reverse;
+  }
+  .examples:global([data-near]) .drift {
+    animation-play-state: running;
+  }
+  @media (hover: hover) {
+    .examples .drift:hover {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .examples-row {
+    display: flex;
+    gap: var(--gap);
+    padding-right: var(--gap);
+  }
+  .examples figure {
+    flex: 0 0 var(--tile);
+  }
+  .examples figure.wide {
+    flex-basis: calc(2.1 * var(--tile));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift {
+      width: auto;
+      animation: none;
+      padding-inline: var(--edge);
+    }
+    .examples-row {
+      flex-wrap: wrap;
+      row-gap: 28px;
+    }
+    .examples-row[aria-hidden] {
+      display: none;
+    }
+  }
+  .examples img {
+    width: 100%;
+    height: auto;
+    border-radius: 16%;
+  }
+  .examples .wide img {
+    aspect-ratio: 2.1;
+    object-fit: cover;
+    border-radius: 7.6% / 16%;
+  }
+  :global(html.dark) .examples img {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.11);
+  }
+  .examples figcaption {
+    margin-top: 0.8em;
+    padding-inline: 0.2em;
+    font-size: 15px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+  /* Every feature, to look one up. */
+  .all {
+    padding-block: var(--space);
+  }
+  .all-groups {
+    columns: 4;
+    column-gap: clamp(28px, 3.4vw, 52px);
+    margin-top: clamp(36px, 4vw, 60px);
+  }
+  .all-groups > details {
+    break-inside: avoid;
+    padding-bottom: 34px;
+  }
+  .all summary {
+    list-style: none;
+    pointer-events: none;
+  }
+  .all summary::-webkit-details-marker {
+    display: none;
+  }
+  .all h3 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .all ul {
+    margin-top: 0.5em;
+  }
+  .all li {
+    padding-block: 0.22em;
+    font-size: 15px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+  .stays {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+  }
+  .stays h2 {
+    max-width: 8.4em;
+    text-wrap: wrap;
+  }
+  .stays p + p {
+    margin-top: 1.1em;
+  }
+  .last {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.6em clamp(32px, 6vw, 110px);
+    align-items: end;
+    padding-block: var(--space) clamp(88px, 8vw, 128px);
+  }
+  .last p {
+    max-width: 24em;
+    margin-bottom: 1.3em;
+  }
+
+  .end {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    gap: 40px clamp(32px, 6vw, 110px);
+    padding-block: 40px 90px;
+    margin-inline: var(--edge);
+    padding-inline: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .end h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .end p {
+    margin-top: 0.4em;
+    font-size: 17px;
+  }
+  .end a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  @media (max-width: 1080px) {
+    .all-groups {
+      columns: 2;
+    }
+  }
+  /* Too narrow for three: each stands beside its words. */
+  @media (max-width: 1000px) {
+    .trio,
+    .trio > div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 48px;
+    }
+    .trio > div {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(32px, 6vw, 110px);
+      align-items: center;
+    }
+    .trio p {
+      margin-top: 0;
+      font-size: var(--body);
+    }
+  }
+  @media (max-width: 760px) {
+    .trio > div {
+      row-gap: 20px;
+    }
+    .two,
+    .two.flip,
+    .trio > div,
+    .pages > .words,
+    .duo,
+    .log > .words,
+    .stays,
+    .last,
+    .end {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flip > .words {
+      order: 0;
+    }
+    .stays {
+      row-gap: 24px;
+    }
+    .stays h2 {
+      max-width: none;
+      text-wrap: wrap;
+    }
+    .two {
+      row-gap: 36px;
+    }
+    section.duo {
+      row-gap: 72px;
+    }
+    /* A phone gets the hero's tall one, a column of cards at a size you can read. */
+    .hero > :global(.motion[data-clip="hero"]) {
+      display: none;
+    }
+    .hero > :global(.motion[data-clip="hero-tall"]) {
+      display: block;
+    }
+    .hero {
+      padding-top: 104px;
+    }
+    .hero-words {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1.2em;
+    }
+    .all-groups {
+      columns: 1;
+      border-bottom: 1px solid var(--line);
+    }
+    .all-groups > details {
+      padding-bottom: 0;
+      border-top: 1px solid var(--line);
+    }
+    .all summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 60px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .all summary::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      margin-right: 4px;
+      border: solid var(--quiet);
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      transition: rotate 0.3s var(--settle);
+    }
+    .all details[open] summary::after {
+      rotate: 225deg;
+    }
+    .all ul {
+      margin: 0 0 20px;
+    }
+    .all li {
+      padding-block: 0.4em;
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  // ---- The browser's own bars ----
+
+  /** Safari fills the areas behind its bars with the page's background: it follows the section on screen. */
+  function edges(page: HTMLElement) {
+    const sections = [...page.querySelectorAll<HTMLElement>("section")];
+    let shown = "";
+    let waiting = 0;
+    const update = () => {
+      waiting = 0;
+      if (!page.isConnected) {
+        removeEventListener("scroll", ask);
+        return;
+      }
+      const middle = innerHeight / 2;
+      const section = sections.find((element) => element.getBoundingClientRect().bottom > middle) ?? sections[sections.length - 1];
+      const own = getComputedStyle(section).backgroundColor;
+      const colour = own === "rgba(0, 0, 0, 0)" ? "" : own;
+      if (colour === shown) return;
+      shown = colour;
+      document.documentElement.style.backgroundColor = colour;
+      document.body.style.backgroundColor = colour;
+    };
+    const ask = () => {
+      if (!waiting) waiting = requestAnimationFrame(update);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    update();
+  }
+  /** On a phone the feature list is a list of its parts, each to open; wider, it is all there. */
+  function folds(page: HTMLElement) {
+    const narrow = matchMedia("(max-width: 760px)");
+    const fold = () =>
+      page.querySelectorAll<HTMLDetailsElement>(".all details").forEach((group) => {
+        group.open = !narrow.matches;
+        group.querySelector("summary")!.tabIndex = narrow.matches ? 0 : -1;
+      });
+    fold();
+    narrow.addEventListener("change", fold);
+    document.addEventListener("astro:before-swap", () => narrow.removeEventListener("change", fold), { once: true });
+  }
+
+  /** Coming back to the page on a phone, the list is folded before the browser looks for where the reader was. */
+  document.addEventListener("astro:before-swap", (event) => {
+    if (matchMedia("(max-width: 760px)").matches) event.newDocument.querySelectorAll(".all details").forEach((group) => group.removeAttribute("open"));
+  });
+
+  // ---- The app, playing ----
+
+  /** The stages move while they are on screen, and stand on their first picture for a reader who asked for less motion. */
+  function films(page: HTMLElement) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clips = [...page.querySelectorAll<HTMLVideoElement>("[data-clip]")];
+    const near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          const clip = target as HTMLVideoElement;
+          if (clip.dataset.poster) clip.poster = clip.dataset.poster;
+          if (!still) {
+            clip.src ||= clip.dataset.src!;
+            clip.preload = "auto";
+          }
+          near.unobserve(clip);
+        }),
+      { rootMargin: "900px 200px" },
+    );
+    const onScreen = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(({ target, intersectionRatio }) => {
+          const clip = target as HTMLVideoElement;
+          if (intersectionRatio < 0.35) return clip.pause();
+          clip.src ||= clip.dataset.src!;
+          clip.play().catch(() => {});
+        }),
+      { threshold: [0, 0.35] },
+    );
+    clips.forEach((clip) => {
+      near.observe(clip);
+      if (!still) onScreen.observe(clip);
+    });
+
+    const board = page.querySelector<HTMLElement>(".examples")!;
+    const drifting = new IntersectionObserver(([entry]) => board.toggleAttribute("data-near", entry.isIntersecting));
+    drifting.observe(board);
+    document.addEventListener("astro:before-swap", () => [near, onScreen, drifting].forEach((observer) => observer.disconnect()), { once: true });
+  }
+
+  function start() {
+    const page = document.querySelector<HTMLElement>(".cadence");
+    if (!page) return;
+    edges(page);
+    folds(page);
+    films(page);
+  }
+
+  document.addEventListener("astro:page-load", start);
 </script>

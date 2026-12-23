@@ -3,11 +3,16 @@ import Container from "@components/Container.astro";
 import { SITE } from "@consts";
 import BackToTop from "@components/BackToTop.astro";
 
+type Props = {
+  wide?: boolean;
+};
+
+const { wide = false } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
 <footer class="animate">
-  <Container>
+  <Container wide={wide}>
     <div class="relative">
       <div class="absolute right-0 -top-20">
         <BackToTop />

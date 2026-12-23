@@ -4,6 +4,12 @@ import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
 import { SITE } from "@consts";
 
+type Props = {
+  wide?: boolean;
+};
+
+const { wide = false } = Astro.props;
+
 let hasBlogPosts = false;
 try {
   const blog = await getCollection("blog");
@@ -13,8 +19,8 @@ try {
 }
 ---
 
-<header>
-  <Container>
+<header class:list={[{ "!absolute !bg-transparent !backdrop-blur-none": wide }]}>
+  <Container wide={wide}>
     <div class="flex flex-wrap gap-y-2 justify-between">
       <Link href="/" underline={false}>
         <div class="font-semibold">

@@ -1,7 +1,11 @@
 ---
+type Props = {
+  wide?: boolean;
+};
 
+const { wide = false } = Astro.props;
 ---
 
-<div class="mx-auto max-w-screen-sm px-5">
+<div class:list={[wide ? "px-[max(clamp(20px,4.4vw,72px),calc((100vw-1240px)/2))]" : "mx-auto max-w-screen-sm px-5"]}>
   <slot />
 </div>

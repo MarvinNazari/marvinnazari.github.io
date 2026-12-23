@@ -1,0 +1,15 @@
+---
+/** The app’s own cards on a black stage, moving to show one idea while they are on screen. It ends on its first picture. */
+interface Props {
+  name: string;
+  alt: string;
+  /** The first ones on the page are there from the start. */
+  first?: boolean;
+  width?: number;
+  height?: number;
+}
+const { name, alt, first, width = 1080, height = 1350 } = Astro.props;
+const src = `/cadence/v14/live/${name}-motion`;
+---
+
+<video class="motion" data-clip={name} data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width={width} height={height} style={`aspect-ratio: ${width} / ${height}`} muted loop playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>
