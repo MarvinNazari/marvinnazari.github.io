@@ -5,9 +5,11 @@ interface Props {
   alt: string;
   /** The first one on the page is there from the start. */
   first?: boolean;
+  /** Cards on a stage of their own, 4:5, not a screen in a phone. */
+  motion?: boolean;
 }
-const { name, alt, first } = Astro.props;
+const { name, alt, first, motion } = Astro.props;
 const src = `/cadence/v14/live/${name}`;
 ---
 
-<video class="phone" data-clip data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width="720" height="1564" muted playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>
+<video class={motion ? "motion" : "phone"} data-clip data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width={motion ? 1080 : 720} height={motion ? 1350 : 1564} muted playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>

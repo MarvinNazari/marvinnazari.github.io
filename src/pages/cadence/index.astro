@@ -77,28 +77,13 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       <Clip name="week" alt="Further down Today: the week day by day, and time left in each sport. Run opens with its weekly target and sessions" />
     </section>
 
-    <section class="trio">
+    <section class="two flip shown">
       <div class="words">
         <h2>Move your week</h2>
-        <div>
-          <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
-          <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
-        </div>
+        <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
+        <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
       </div>
-      <div class="pair">
-        <figure>
-          <Clip name="drag" alt="The calendar: today’s run is picked up, carried to tomorrow and dropped there" />
-          <figcaption>Today’s run, tomorrow</figcaption>
-        </figure>
-        <figure>
-          <Clip name="sick" alt="Sick on Thursday and Friday: the missed run is moved to Saturday" />
-          <figcaption>Sick for two days</figcaption>
-        </figure>
-        <figure>
-          <img class="phone" src="/cadence/v14/screens/holiday.webp" width="880" height="1912" loading="lazy" alt="A holiday in Mallorca from Friday to Sunday, marked Limited, with the long run still on Sunday" />
-          <figcaption>Away for the weekend</figcaption>
-        </figure>
-      </div>
+      <Clip name="week-motion" motion alt="Today’s run is carried to tomorrow. Sick for two days: the missed run goes to Saturday. Away for the weekend: a holiday from Friday to Sunday, with the long run still on Sunday" />
     </section>
 
     <section class="three">
@@ -442,24 +427,8 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   .three.flip {
     grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 5fr);
   }
-  /* Words over three phones. */
-  .trio {
-    padding-top: var(--space);
-  }
-  .trio .words {
-    display: grid;
+  .two.shown {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: clamp(32px, 6vw, 110px);
-    align-items: start;
-  }
-  .trio .words > div > p:first-child {
-    margin-top: 0.3em;
-  }
-  .trio .pair {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(28px, 4.4vw, 72px);
-    margin-top: clamp(44px, 4.4vw, 68px);
   }
   .flip > .words {
     order: 1;
@@ -490,6 +459,16 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     border-radius: 14.4% / 6.63%;
     background: #000;
     box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px rgb(255 255 255 / 0.16);
+  }
+  /* The app's own cards, large and moving, to show one idea: a black stage without a phone. */
+  .cadence :global(.motion) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: clamp(24px, 2.8vw, 40px);
+    background: #000;
   }
   /* A phone set to save power doesn't start films: the picture stands there without a play button. */
   .cadence :global(video::-webkit-media-controls-start-playback-button) {
@@ -790,6 +769,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   @media (max-width: 760px) {
     .two,
     .two.flip,
+    .two.shown,
     .three,
     .three.flip,
     .stays,
@@ -860,14 +840,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       width: 100%;
     }
     /* Phones that belong together are swiped. */
-    .trio .words {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .trio .words > div > p:first-child {
-      margin-top: 1.1em;
-    }
-    .pair,
-    .trio .pair {
+    .pair {
       display: grid;
       grid-template-columns: none;
       grid-auto-flow: column;
