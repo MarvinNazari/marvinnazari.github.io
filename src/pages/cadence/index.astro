@@ -1,5 +1,6 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
+import Clip from "@components/cadence/Clip.astro";
 import { features } from "../../data/cadence-features";
 
 // Every picture on this page is the app itself, running on a sample athlete’s training on intervals.icu.
@@ -60,7 +61,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         </div>
       </div>
       <div class="hero-phones">
-        <img class="phone" src="/cadence/v14/screens/today.webp" width="880" height="1912" fetchpriority="high" alt="Today in Cadence: fitness 77, form −10, fatigue 87, a swim done, a run planned, and a race in 17 days" />
+        <Clip name="today" first alt="Today in Cadence: fitness 77, form −10, fatigue 87, a swim done and a run planned. The run opens, then the streak: 24 weeks" />
         {beside.map((screen) => (
           <img class="phone" data-side={screen.name} src={`/cadence/v14/hero/${screen.name}.webp`} width="880" height="1912" fetchpriority="low" alt={screen.alt} />
         ))}
@@ -73,18 +74,24 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <p>Today starts with your form and the day’s sessions. Further down is the week: what you did, what is planned, and how much is left in each sport.</p>
         <p>Set a weekly target in hours, distance or load. A week with training in it keeps your streak.</p>
       </div>
-      <img class="phone" src="/cadence/v14/screens/week.webp" width="880" height="1912" loading="lazy" alt="Further down Today: the week day by day, the training plan, and time left for riding, running and swimming" />
+      <Clip name="week" alt="Further down Today: the week day by day, and time left in each sport. Run opens with its weekly target and sessions" />
     </section>
 
-    <section class="three flip">
+    <section class="trio">
       <div class="words">
         <h2>Move your week</h2>
-        <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
-        <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
+        <div>
+          <p>Drag a planned session to another day and it moves on intervals.icu too.</p>
+          <p>Mark days as sick or injured, and you can move the sessions you miss to later or remove them. Holidays go in the calendar too, with how much you can train on them.</p>
+        </div>
       </div>
       <div class="pair">
         <figure>
-          <img class="phone" src="/cadence/v14/screens/sick.webp" width="880" height="1912" loading="lazy" alt="Sick on Thursday and Friday: the run is marked as missed, with Move to later and Remove" />
+          <Clip name="drag" alt="The calendar: today’s run is picked up, carried to tomorrow and dropped there" />
+          <figcaption>Today’s run, tomorrow</figcaption>
+        </figure>
+        <figure>
+          <Clip name="sick" alt="Sick on Thursday and Friday: the missed run is moved to Saturday" />
           <figcaption>Sick for two days</figcaption>
         </figure>
         <figure>
@@ -102,11 +109,11 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       </div>
       <div class="pair">
         <figure>
-          <img class="phone" src="/cadence/v14/screens/plan.webp" width="880" height="1912" loading="lazy" alt="The plan for Costa Brava 70.3: the Build phase, 14 of 23 weeks on target, and bars for the weeks around this one" />
+          <Clip name="plan" alt="The plan for Costa Brava 70.3: a finger goes along the weeks, each with what it asked for and what you did" />
           <figcaption>The plan you’re on</figcaption>
         </figure>
         <figure>
-          <img class="phone" src="/cadence/v14/screens/new-plan.webp" width="880" height="1912" loading="lazy" alt="New Plan: how much a week, 7 h 30 min of riding, 5 hours of running and 5 of swimming, with the weeks drawn above" />
+          <Clip name="new-plan" alt="New Plan: the hours a week go up and the weeks drawn above grow with them, then the finished plan with its phases" />
           <figcaption>How much you want to train</figcaption>
         </figure>
       </div>
@@ -121,7 +128,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       </div>
       <div class="pair">
         <figure>
-          <img class="phone" src="/cadence/v14/screens/workout.webp" width="880" height="1912" loading="lazy" alt="The workout editor: VO2 6×4 with its warmup, repeats and cooldown, 1:18:00 and load 95" />
+          <Clip name="workout" alt="The workout editor: VO2 6×4 gets two more repeats, then one of its steps opens" />
           <figcaption>What you build</figcaption>
         </figure>
         <figure>
@@ -137,7 +144,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <h2>Log every set</h2>
           <p>Plan a strength session like any other workout, then tick the sets as you do them. Last time’s numbers stand beside today’s, the rest timer starts by itself, and a set that beats your record gets a trophy.</p>
         </div>
-        <img class="phone" src="/cadence/v14/screens/log.webp" width="880" height="1912" loading="lazy" alt="Logging a strength workout: the warm-up and two sets of squats ticked, 82.5 kg beside last time’s 70, and the rest timer running" />
+        <Clip name="log" alt="Logging a strength workout: four sets of squats ticked one by one, a trophy for a new best, and the rest timer running" />
         <figure class="rest">
           <img src="/cadence/v14/tiles/rest.webp" width="1020" height="441" loading="lazy" alt="Lock Screen: resting 1:12 before set 3 of 4, with minus 15, plus 15 and Skip" />
           <figcaption>The next set and the timer stay on your Lock Screen.</figcaption>
@@ -160,7 +167,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <p>See where you were, how hard it was and what your heart did, anywhere along the way.</p>
           <p>Power, pace and heart rate have pages of their own, with your zones, your bests and the curve against your last 42 days and all time.</p>
         </div>
-        <img class="phone" src="/cadence/v14/screens/ride.webp" width="880" height="1912" loading="lazy" alt="The ride on a full screen map, with its power under it" />
+        <Clip name="ride" alt="The ride on a full screen map: a point follows the route as a finger goes along the power under it" />
       </div>
       <div class="closer">
         <figure>
@@ -179,7 +186,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
         <h2>Your form</h2>
         <p>Fitness and Fatigue from six weeks to a year, and Form in intervals.icu’s own zones. Add its projection and you see up to four weeks ahead.</p>
       </div>
-      <img class="phone" src="/cadence/v14/screens/form.webp" width="880" height="1912" loading="lazy" alt="The Form page: six weeks of form through intervals.icu’s zones, −10 and Optimal on 5 November" />
+      <Clip name="form" alt="The Form page: a finger goes along six weeks of form, and the page takes the colour of each day’s zone" />
     </section>
 
     <section class="widgets" id="widgets">
@@ -188,7 +195,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
           <h2>Make your own widgets</h2>
           <p>A widget in Cadence is a sentence. Tap a word to change it: the sport, what to count, how far back, what to compare it with. The widget redraws with your own numbers.</p>
         </div>
-        <img class="phone" src="/cadence/v14/screens/widget.webp" width="880" height="1912" loading="lazy" alt="The widget editor: total distance of my rides this year, by month, against last year, drawn as bars" />
+        <Clip name="widget" alt="The widget editor: distance of my rides this year as bars, then a line, then time instead of distance" />
       </div>
       <div class="words examples-words">
         <h3>Every widget starts as a sentence</h3>
@@ -196,12 +203,16 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       </div>
       <div class="examples">
         {examples.map((row) => (
-          <div class="examples-row" tabindex="0" role="group" aria-label="Widgets and their sentences">
-            {row.map((tile) => (
-              <figure class:list={{ wide: tile.wide }}>
-                <img src={`/cadence/v14/w/${tile.name}.webp`} width={tile.wide ? 800 : 388} height="388" loading="lazy" alt="" />
-                <figcaption>{tile.text}</figcaption>
-              </figure>
+          <div class="drift">
+            {[false, true].map((again) => (
+              <div class="examples-row" aria-hidden={again ? "true" : undefined}>
+                {row.map((tile) => (
+                  <figure class:list={{ wide: tile.wide }}>
+                    <img src={`/cadence/v14/w/${tile.name}.webp`} width={tile.wide ? 800 : 388} height="388" loading="lazy" alt="" />
+                    <figcaption>{tile.text}</figcaption>
+                  </figure>
+                ))}
+              </div>
             ))}
           </div>
         ))}
@@ -227,7 +238,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       </div>
       <div class="pair">
         <figure>
-          <img class="phone" src="/cadence/v14/screens/gear.webp" width="880" height="1912" loading="lazy" alt="Gear: four bikes and four pairs of shoes with their distance, two with a bar towards a new chain and new shoes" />
+          <Clip name="gear" alt="Gear: bikes and shoes with their distance. One bike opens with its next service and its parts" />
           <figcaption>Bikes and shoes</figcaption>
         </figure>
         <figure>
@@ -396,7 +407,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   .cadence .hero-phones :global(.phone) {
     width: min(100%, 420px);
   }
-  .hero-phones > img:first-child {
+  .hero-phones > :global(video) {
     grid-area: 1 / 2;
   }
   .cadence .hero-phones :global([data-side]) {
@@ -431,6 +442,25 @@ const examples: { name: string; wide?: true; text: string }[][] = [
   .three.flip {
     grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 5fr);
   }
+  /* Words over three phones. */
+  .trio {
+    padding-top: var(--space);
+  }
+  .trio .words {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 110px);
+    align-items: start;
+  }
+  .trio .words > div > p:first-child {
+    margin-top: 0.3em;
+  }
+  .trio .pair {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 4.4vw, 72px);
+    margin-top: clamp(44px, 4.4vw, 68px);
+  }
   .flip > .words {
     order: 1;
   }
@@ -441,7 +471,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     max-width: 28em;
     margin-top: 1.1em;
   }
-  .three figcaption {
+  .pair figcaption {
     margin-top: 1.4em;
     text-align: center;
     font-size: 17px;
@@ -460,6 +490,10 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     border-radius: 14.4% / 6.63%;
     background: #000;
     box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px rgb(255 255 255 / 0.16);
+  }
+  /* A phone set to save power doesn't start films: the picture stands there without a play button. */
+  .cadence :global(video::-webkit-media-controls-start-playback-button) {
+    display: none;
   }
 
   /* A phone beside its words stands at the page's edge, where the pairs do. */
@@ -578,18 +612,61 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     letter-spacing: -0.045em;
     line-height: 1.1;
   }
+  /* Two rows that drift past each other, each one twice so that it has no end. */
   .examples {
+    --tile: clamp(156px, 13.4vw, 200px);
+    --gap: clamp(12px, 1.4vw, 20px);
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    gap: clamp(28px, 2.8vw, 40px) clamp(12px, 1.6vw, 20px);
-    margin-top: clamp(36px, 4vw, 60px);
+    gap: clamp(28px, 2.8vw, 40px);
+    margin: clamp(36px, 4vw, 60px) calc(-1 * var(--edge)) 0;
+    overflow: clip;
+  }
+  .drift {
+    display: flex;
+    width: max-content;
+    animation: drift 80s linear infinite;
+    animation-play-state: paused;
+  }
+  .drift:nth-child(2) {
+    animation-direction: reverse;
+  }
+  .examples:global([data-near]) .drift {
+    animation-play-state: running;
+  }
+  @media (hover: hover) {
+    .examples .drift:hover {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
   }
   .examples-row {
-    display: contents;
+    display: flex;
+    gap: var(--gap);
+    padding-right: var(--gap);
+  }
+  .examples figure {
+    flex: 0 0 var(--tile);
   }
   .examples figure.wide {
-    grid-column: span 2;
+    flex-basis: calc(2.1 * var(--tile));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drift {
+      width: auto;
+      animation: none;
+      padding-inline: var(--edge);
+    }
+    .examples-row {
+      flex-wrap: wrap;
+      row-gap: 28px;
+    }
+    .examples-row[aria-hidden] {
+      display: none;
+    }
   }
   .examples img {
     width: 100%;
@@ -709,12 +786,6 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .all-groups {
       columns: 2;
     }
-    .examples {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .examples .wide img {
-      aspect-ratio: 2.074;
-    }
   }
   @media (max-width: 760px) {
     .two,
@@ -762,7 +833,7 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .hero-phones > :global(*) {
       scroll-snap-align: start;
     }
-    .hero-phones > img:first-child {
+    .hero-phones > :global(video) {
       grid-area: 1 / 1;
     }
     .hero-phones [data-side="ride"] {
@@ -789,7 +860,14 @@ const examples: { name: string; wide?: true; text: string }[][] = [
       width: 100%;
     }
     /* Phones that belong together are swiped. */
-    .pair {
+    .trio .words {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .trio .words > div > p:first-child {
+      margin-top: 1.1em;
+    }
+    .pair,
+    .trio .pair {
       display: grid;
       grid-template-columns: none;
       grid-auto-flow: column;
@@ -816,31 +894,6 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     .closer {
       grid-template-columns: minmax(0, 1fr);
       gap: 32px;
-    }
-    /* Two rows of widgets to swipe, the first one whole. */
-    .examples {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      margin-inline: calc(-1 * var(--edge));
-    }
-    .examples-row {
-      display: flex;
-      gap: 12px;
-      padding-inline: var(--edge);
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scroll-padding-inline: var(--edge);
-      scrollbar-width: none;
-    }
-    .examples figure {
-      flex: 0 0 156px;
-      scroll-snap-align: start;
-    }
-    .examples figure.wide {
-      flex-basis: 328px;
-    }
-    .examples .wide img {
-      aspect-ratio: 2.1;
     }
     /* Side by side on a phone too: swiped, one and a bit at a time. */
     .lifting {
@@ -942,11 +995,78 @@ const examples: { name: string; wide?: true; text: string }[][] = [
     if (matchMedia("(max-width: 760px)").matches) event.newDocument.querySelectorAll(".all details").forEach((group) => group.removeAttribute("open"));
   });
 
+  // ---- The app, playing ----
+
+  /** Clips play while they are on screen. Phones that stand together take turns, so one thing moves at a time. */
+  function films(page: HTMLElement) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clips = [...page.querySelectorAll<HTMLVideoElement>("[data-clip]")];
+    const seen = new Set<HTMLVideoElement>();
+    const groups = new Map<Element, HTMLVideoElement[]>();
+    const together = (clip: HTMLVideoElement) => clip.closest(".pair") ?? clip;
+    clips.forEach((clip) => groups.set(together(clip), [...(groups.get(together(clip)) ?? []), clip]));
+
+    const play = (clip: HTMLVideoElement) => {
+      if (!clip.src) clip.src = clip.dataset.src!;
+      clip.play().catch(() => {});
+    };
+    /** The one whose turn it is goes on; when it can't be seen, the next that can. */
+    const turn = (group: HTMLVideoElement[], after?: HTMLVideoElement) => {
+      const from = after ? group.indexOf(after) + 1 : 0;
+      const order = [...group.slice(from), ...group.slice(0, from)].filter((clip) => seen.has(clip));
+      const running = group.find((clip) => !clip.paused && !clip.ended && seen.has(clip));
+      if (running) return;
+      const next = after ? order[0] : (order.find((clip) => clip.currentTime > 0 && !clip.ended) ?? order[0]);
+      if (next) play(next);
+    };
+
+    const near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          const clip = target as HTMLVideoElement;
+          if (clip.dataset.poster) clip.poster = clip.dataset.poster;
+          if (!still) {
+            clip.src ||= clip.dataset.src!;
+            clip.preload = "auto";
+          }
+          near.unobserve(clip);
+        }),
+      { rootMargin: "900px 200px" },
+    );
+    const onScreen = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target, intersectionRatio }) => {
+          const clip = target as HTMLVideoElement;
+          if (intersectionRatio >= 0.45) seen.add(clip);
+          else {
+            seen.delete(clip);
+            clip.pause();
+          }
+        });
+        new Set(entries.map(({ target }) => groups.get(together(target as HTMLVideoElement))!)).forEach((group) => turn(group));
+      },
+      { threshold: [0, 0.45] },
+    );
+    clips.forEach((clip) => {
+      near.observe(clip);
+      if (still) return;
+      onScreen.observe(clip);
+      clip.addEventListener("ended", () => turn(groups.get(together(clip))!, clip));
+    });
+
+    const board = page.querySelector<HTMLElement>(".examples")!;
+    const drifting = new IntersectionObserver(([entry]) => board.toggleAttribute("data-near", entry.isIntersecting));
+    drifting.observe(board);
+    document.addEventListener("astro:before-swap", () => [near, onScreen, drifting].forEach((observer) => observer.disconnect()), { once: true });
+  }
+
   function start() {
     const page = document.querySelector<HTMLElement>(".cadence");
     if (!page) return;
     edges(page);
     folds(page);
+    films(page);
   }
 
   document.addEventListener("astro:page-load", start);

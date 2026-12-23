@@ -1,0 +1,13 @@
+---
+/** A screen of the app, playing by itself while it is on screen. It starts and ends on its poster. */
+interface Props {
+  name: string;
+  alt: string;
+  /** The first one on the page is there from the start. */
+  first?: boolean;
+}
+const { name, alt, first } = Astro.props;
+const src = `/cadence/v14/live/${name}`;
+---
+
+<video class="phone" data-clip data-src={`${src}.mp4`} poster={first ? `${src}.webp` : undefined} data-poster={first ? undefined : `${src}.webp`} width="720" height="1564" muted playsinline {...{ disablepictureinpicture: true, disableremoteplayback: true }} preload="none" role="img" aria-label={alt}></video>
