@@ -33,12 +33,12 @@
   },
   "butterfly": {
    "man": {
-    "movement": "butterfly-man.a2888e6d.fig",
-    "still": "butterfly-man.1d884fb7.heic"
+    "movement": "butterfly-man.2e3146a6.fig",
+    "still": "butterfly-man.063216ce.heic"
    },
    "woman": {
-    "movement": "butterfly-woman.f843751e.fig",
-    "still": "butterfly-woman.dde33641.heic"
+    "movement": "butterfly-woman.04f4791f.fig",
+    "still": "butterfly-woman.342a57b8.heic"
    }
   },
   "dumbbell-single-leg-calf-raise": {
@@ -83,12 +83,12 @@
   },
   "landmine-rotation": {
    "man": {
-    "movement": "landmine-rotation-man.5cc79c25.fig",
-    "still": "landmine-rotation-man.f837a616.heic"
+    "movement": "landmine-rotation-man.7c66114d.fig",
+    "still": "landmine-rotation-man.32cd1a6b.heic"
    },
    "woman": {
-    "movement": "landmine-rotation-woman.5a3679a0.fig",
-    "still": "landmine-rotation-woman.71db213e.heic"
+    "movement": "landmine-rotation-woman.ff380505.fig",
+    "still": "landmine-rotation-woman.4f2c73f2.heic"
    }
   },
   "leg-raises-standing": {
@@ -113,22 +113,22 @@
   },
   "pallof-press": {
    "man": {
-    "movement": "pallof-press-man.a5bedbeb.fig",
-    "still": "pallof-press-man.8f316af9.heic"
+    "movement": "pallof-press-man.85965da4.fig",
+    "still": "pallof-press-man.02127119.heic"
    },
    "woman": {
-    "movement": "pallof-press-woman.7afdf6bd.fig",
-    "still": "pallof-press-woman.47ae346e.heic"
+    "movement": "pallof-press-woman.96b8d52e.fig",
+    "still": "pallof-press-woman.83faff46.heic"
    }
   },
   "plate-loaded-chest-press": {
    "man": {
-    "movement": "plate-loaded-chest-press-man.9a57fcdb.fig",
-    "still": "plate-loaded-chest-press-man.b864692e.heic"
+    "movement": "plate-loaded-chest-press-man.4802c550.fig",
+    "still": "plate-loaded-chest-press-man.35c99d25.heic"
    },
    "woman": {
-    "movement": "plate-loaded-chest-press-woman.6538ef9c.fig",
-    "still": "plate-loaded-chest-press-woman.6777befd.heic"
+    "movement": "plate-loaded-chest-press-woman.d7013604.fig",
+    "still": "plate-loaded-chest-press-woman.d6640ee1.heic"
    }
   },
   "plate-loaded-seated-row": {
@@ -143,12 +143,12 @@
   },
   "plate-loaded-shoulder-press": {
    "man": {
-    "movement": "plate-loaded-shoulder-press-man.3350ae9b.fig",
-    "still": "plate-loaded-shoulder-press-man.f53d26ab.heic"
+    "movement": "plate-loaded-shoulder-press-man.220338c9.fig",
+    "still": "plate-loaded-shoulder-press-man.0c56a382.heic"
    },
    "woman": {
-    "movement": "plate-loaded-shoulder-press-woman.4cd85349.fig",
-    "still": "plate-loaded-shoulder-press-woman.9a1e5b4c.heic"
+    "movement": "plate-loaded-shoulder-press-woman.8fefcc17.fig",
+    "still": "plate-loaded-shoulder-press-woman.4c6a88d2.heic"
    }
   },
   "pull-ups": {
@@ -233,12 +233,12 @@
   },
   "trap-bar-deadlift": {
    "man": {
-    "movement": "trap-bar-deadlift-man.0bb99b1c.fig",
-    "still": "trap-bar-deadlift-man.3247e725.heic"
+    "movement": "trap-bar-deadlift-man.f8330463.fig",
+    "still": "trap-bar-deadlift-man.db94df63.heic"
    },
    "woman": {
-    "movement": "trap-bar-deadlift-woman.158db25e.fig",
-    "still": "trap-bar-deadlift-woman.a690df2c.heic"
+    "movement": "trap-bar-deadlift-woman.70b32c34.fig",
+    "still": "trap-bar-deadlift-woman.c76d4b4c.heic"
    }
   },
   "triceps-dips-assisted": {
@@ -265,5 +265,5 @@
    "shade": "woman-shade.fbf8a30a.jpg"
   }
  },
- "revision": 1
+ "revision": 2
 }
